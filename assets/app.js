@@ -56,6 +56,27 @@ const nextButtonBottom = document.getElementById('nextButtonBottom');
 const chapterSelect = document.getElementById('chapterSelect');
 const readerTopTitle = document.getElementById('readerTopTitle');
 
+function cleanChapterTitle(title, fallback) {
+    const cleaned = String(title || '')
+        .replace(/^\s*[#>*\-]+\s*/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return cleaned || fallback;
+}
+
+function getChapterNumberFromRoute(story, value) {
+    if (!story || !Array.isArray(story.chapters)) return -1;
+    const decoded = decodeURIComponent(value || '');
+    const byFile = story.chapters.indexOf(decoded);
+    if (byFile >= 0) return byFile;
+    const num = Number(decoded);
+    if (Number.isInteger(num)) {
+        const idx = num - getFirstChapNum(story);
+        if (idx >= 0 && idx < story.chapters.length) return idx;
+    }
+    return -1;
+}
+
 function getFirstChapNum(story) {
     const firstChapterFile = story?.chapters?.[0] || '';
     const chapterNumber = firstChapterFile.match(/chapter_(\d+)/i);
@@ -121,24 +142,24 @@ function handleRouting() {
             showReader(storyId, parseInt(parts[3], 10), null, false, 'group');
         } else if (parts[2] === 'resume' && parts[3]) {
             const story = storiesData.find(s => s.id === storyId);
-            const chapterFile = decodeURIComponent(parts[3]);
-            const chapterIndex = story ? story.chapters.indexOf(chapterFile) : -1;
+            const chapterIndex = story ? getChapterNumberFromRoute(story, parts[3]) : -1;
+            const chapterFile = chapterIndex >= 0 ? story.chapters[chapterIndex] : decodeURIComponent(parts[3]);
             const pageNum = chapterIndex >= 0 ? Math.floor(chapterIndex / CHAPTERS_PER_PAGE) + 1 : 1;
             const progress = getReadingProgress(storyId);
             currentReaderMode = progress?.readerMode === 'single' ? 'single' : 'group';
             showReader(storyId, pageNum, chapterFile, true, currentReaderMode);
         } else if (parts[2] === 'chapter' && parts[3]) {
             const story = storiesData.find(s => s.id === storyId);
-            const chapterFile = decodeURIComponent(parts[3]);
-            const chapterIndex = story ? story.chapters.indexOf(chapterFile) : -1;
+            const chapterIndex = story ? getChapterNumberFromRoute(story, parts[3]) : -1;
+            const chapterFile = chapterIndex >= 0 ? story.chapters[chapterIndex] : decodeURIComponent(parts[3]);
             const pageNum = chapterIndex >= 0 ? Math.floor(chapterIndex / CHAPTERS_PER_PAGE) + 1 : 1;
             currentReaderMode = 'single';
             showReader(storyId, pageNum, chapterFile, false, 'single');
         } else if (parts[2]) {
             const story = storiesData.find(s => s.id === storyId);
             if (story && story.chapters) {
-                const chapterFile = decodeURIComponent(parts[2]);
-                const chapIdx = story.chapters.indexOf(chapterFile);
+                const chapIdx = getChapterNumberFromRoute(story, parts[2]);
+                const chapterFile = chapIdx >= 0 ? story.chapters[chapIdx] : decodeURIComponent(parts[2]);
                 const pageNum = chapIdx !== -1 ? Math.floor(chapIdx / CHAPTERS_PER_PAGE) + 1 : 1;
                 currentReaderMode = 'group';
                 showReader(storyId, pageNum, chapterFile, false, 'group');
@@ -158,7 +179,12 @@ async function loadStories() {
         if (!response.ok) throw new Error('Không thể tải file stories.json');
         const allData = await response.json();
         
-        storiesData = allData.filter(s => s.chapters && s.chapters.length > 0);
+        const allTextStories = allData.filter(s => s.chapters && s.chapters.length > 0);
+        const baseIds = new Set(allTextStories.map(s => s.id));
+        storiesData = allTextStories.filter(s => {
+            if (/_v2$/i.test(s.id) && baseIds.has(s.id.replace(/_v2$/i, ''))) return false;
+            return true;
+        });
         audioStoriesData = allData.filter(s => s.audioFiles && s.audioFiles.length > 0);
 
         renderGenres();
@@ -166,6 +192,8 @@ async function loadStories() {
         renderAudioGrid(audioStoriesData);
         renderContinueReading();
         renderContinueAudio();
+        const audioSearchBox = document.querySelector('#viewAudioHome .search-box');
+        if (audioSearchBox) audioSearchBox.classList.toggle('hidden', audioStoriesData.length === 0);
     } catch (err) {
         console.error(err);
         storyGrid.innerHTML = `<p style="color: #ef4444; grid-column: 1/-1; text-align: center; padding: 30px;">Không tìm thấy dữ liệu truyện.</p>`;
@@ -186,7 +214,7 @@ function renderStoryGrid(stories) {
         card.className = 'story-card';
         card.href = `#story/${encodeURIComponent(story.id)}`;
 
-        const genresTags = Array.isArray(story.genres) ? story.genres.slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
+        const genresTags = Array.isArray(story.genres) ? story.genres.filter(g => g !== 'Khác').slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
         const totalChaps = story.chapters ? story.chapters.length : 0;
         const cover = getCoverUrl(story);
 
@@ -195,7 +223,7 @@ function renderStoryGrid(stories) {
             <div class="story-card-body">
                 <div style="margin-bottom: 4px;">${genresTags}</div>
                 <div class="story-card-title">${story.title}</div>
-                <div class="story-card-author">${story.author || 'Chưa rõ tác giả'}</div>
+                ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}
                 <div class="story-card-meta">
                     <span>${totalChaps} chương</span>
                     <span>${story.status || 'Đang cập nhật'}</span>
@@ -290,7 +318,16 @@ function getFilteredStories() {
 
 function getCoverUrl(story) {
     const cover = story.cover || '';
-    return cover && !cover.includes('picsum.photos') ? cover : './assets/cover-placeholder.svg';
+    if (cover && !cover.includes('picsum.photos')) return cover;
+    const title = String(story.title || story.id || 'TruyenPro');
+    let hash = 0;
+    for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+    const hues = [222, 262, 174, 16, 336, 199, 84, 280];
+    const hue = hues[hash % hues.length];
+    const shortTitle = title.length > 42 ? title.slice(0, 42) + '…' : title;
+    const escaped = shortTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},55%,28%)'/><stop offset='1' stop-color='hsl(${(hue + 40) % 360},60%,14%)'/></linearGradient></defs><rect width='400' height='600' fill='url(#g)'/><text x='200' y='280' fill='#f8fafc' font-family='sans-serif' font-size='30' font-weight='700' text-anchor='middle'><tspan x='200' dy='0'>${escaped}</tspan></text><text x='200' y='540' fill='rgba(248,250,252,0.75)' font-family='sans-serif' font-size='18' text-anchor='middle'>TruyenPro</text></svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 
 function getReadingProgress(storyId) {
@@ -326,7 +363,7 @@ function renderContinueReading() {
     const { story, progress: saved } = progress;
     const index = story.chapters.indexOf(saved.chapterFile);
     const chapterNumber = getFirstChapNum(story) + index;
-    const resumeRoute = `#read/${encodeURIComponent(story.id)}/resume/${encodeURIComponent(saved.chapterFile)}`;
+    const resumeRoute = `#read/${encodeURIComponent(story.id)}/resume/${chapterNumber}`;
     continueReading.classList.remove('hidden');
     continueReading.innerHTML = `
         <div>
@@ -447,7 +484,7 @@ function showStoryDetail(storyId) {
     viewDetail.classList.remove('hidden');
     document.title = `${currentStory.title} - Chi tiết`;
 
-    const genresTags = Array.isArray(currentStory.genres) ? currentStory.genres.map(g => `<span class="tag">${g}</span>`).join('') : '';
+    const genresTags = Array.isArray(currentStory.genres) ? currentStory.genres.filter(g => g !== 'Khác').map(g => `<span class="tag">${g}</span>`).join('') : '';
     const firstChapNum = getFirstChapNum(currentStory);
     const totalChapters = currentStory.chapters ? currentStory.chapters.length : 0;
     const savedProgress = getReadingProgress(currentStory.id);
@@ -462,21 +499,32 @@ function showStoryDetail(storyId) {
         <div class="story-detail-info">
             <h2>${currentStory.title}</h2>
             <div class="story-meta-row">
-                <span><strong>Tác giả:</strong> ${currentStory.author || 'Chưa rõ'}</span>
+                ${currentStory.author && currentStory.author !== 'Đang cập nhật' ? `<span><strong>Tác giả:</strong> ${currentStory.author}</span>` : ''}
                 <span><strong>Trạng thái:</strong> <span style="color: var(--accent);">${currentStory.status || 'Đang cập nhật'}</span></span>
                 <span><strong>Tổng chương:</strong> ${totalChapters}</span>
             </div>
             <div>${genresTags}</div>
-            <div class="story-description">${currentStory.description || 'Chưa có giới thiệu cho truyện này.'}</div>
+            ${currentStory.description && currentStory.description !== 'Mô tả đang được cập nhật...' ? `<div class="story-description">${currentStory.description}</div>` : ''}
             ${totalChapters > 0 ? `
                 <div class="story-actions">
                     <a class="btn-read-start" href="${startRoute}">🚀 Bắt đầu đọc</a>
-                    ${savedIndex >= 0 ? `<a class="btn-secondary" href="#read/${encodeURIComponent(currentStory.id)}/resume/${encodeURIComponent(savedProgress.chapterFile)}">Đọc tiếp chương ${firstChapNum + savedIndex}</a>` : ''}
+                    ${savedIndex >= 0 ? `<a class="btn-secondary" href="#read/${encodeURIComponent(currentStory.id)}/resume/${firstChapNum + savedIndex}">Đọc tiếp chương ${firstChapNum + savedIndex}</a>` : ''}
+                    <button class="btn-secondary" type="button" id="shareStoryBtn">Chia sẻ</button>
                 </div>
             ` : ''}
         </div>
     `;
 
+    const shareBtn = document.getElementById('shareStoryBtn');
+    if (shareBtn) {
+        shareBtn.onclick = async () => {
+            const url = window.location.href;
+            try {
+                if (navigator.share) await navigator.share({ title: currentStory.title, url });
+                else { await navigator.clipboard.writeText(url); shareBtn.textContent = 'Đã sao chép liên kết'; }
+            } catch (error) { console.error('Không thể chia sẻ:', error); }
+        };
+    }
     renderChapterGroups(totalChapters);
     renderChapterListForGroup(1);
     updateReadingModeChoices();
@@ -531,10 +579,12 @@ function getStoredReaderMode(storyId) {
 
 function getReaderRoute(storyId, chapterFile, mode) {
     const encodedStoryId = encodeURIComponent(storyId);
-    const encodedChapter = encodeURIComponent(chapterFile);
+    const story = storiesData.find(s => s.id === storyId) || currentStory;
+    const idx = story && Array.isArray(story.chapters) ? story.chapters.indexOf(chapterFile) : -1;
+    const chapterRef = idx >= 0 ? String(getFirstChapNum(story) + idx) : encodeURIComponent(chapterFile);
     return mode === 'single'
-        ? `#read/${encodedStoryId}/chapter/${encodedChapter}`
-        : `#read/${encodedStoryId}/${encodedChapter}`;
+        ? `#read/${encodedStoryId}/chapter/${chapterRef}`
+        : `#read/${encodedStoryId}/${chapterRef}`;
 }
 
 function updateReadingModeChoices() {
@@ -547,7 +597,7 @@ function updateReadingModeChoices() {
 
 function renderChapterGroups(totalChapters) {
     const groupContainer = document.getElementById('chapterGroupContainer');
-    groupContainer.classList.toggle('hidden', currentReaderMode === 'single');
+    groupContainer.classList.remove('hidden');
     if (totalChapters <= CHAPTERS_PER_PAGE) {
         groupContainer.innerHTML = '';
         return;
@@ -567,7 +617,6 @@ function renderChapterGroups(totalChapters) {
 }
 
 window.switchChapterGroup = function(pageNum) {
-    if (currentReaderMode === 'single') return;
     document.querySelectorAll('.group-tab-btn').forEach((btn, idx) => {
         const active = idx + 1 === pageNum;
         btn.classList.toggle('active', active);
@@ -585,18 +634,20 @@ function renderChapterListForGroup(pageNum) {
     }
 
     const firstChapNum = getFirstChapNum(currentStory);
-    const startIndex = currentReaderMode === 'single' ? 0 : (pageNum - 1) * CHAPTERS_PER_PAGE;
-    const endIndex = currentReaderMode === 'single' ? totalChapters : Math.min(startIndex + CHAPTERS_PER_PAGE, totalChapters);
+    const startIndex = (pageNum - 1) * CHAPTERS_PER_PAGE;
+    const endIndex = Math.min(startIndex + CHAPTERS_PER_PAGE, totalChapters);
     const pageFiles = currentStory.chapters.slice(startIndex, endIndex);
 
     let listHTML = '';
     pageFiles.forEach((chapFile, idx) => {
         const globalNum = startIndex + idx + firstChapNum;
         const route = getReaderRoute(currentStory.id, chapFile, currentReaderMode);
+        const rawTitle = Array.isArray(currentStory.chapterTitles) ? currentStory.chapterTitles[startIndex + idx] : '';
+        const label = rawTitle ? cleanChapterTitle(rawTitle, `Chương ${globalNum}`) : `Chương ${globalNum}`;
         listHTML += `
             <li class="chapter-item">
                 <a class="chapter-link" href="${route}">
-                    <span>📖 Chương ${globalNum}</span>
+                    <span>📖 ${label}</span>
                     <span class="chapter-link-action">Đọc ngay →</span>
                 </a>
             </li>
@@ -700,8 +751,7 @@ function navigateReader(direction) {
     if (currentReaderMode === 'single') {
         const nextIndex = currentChapterIndex + direction;
         if (nextIndex < 0 || nextIndex >= currentStory.chapters.length) return;
-        const nextChapter = currentStory.chapters[nextIndex];
-        window.location.hash = `read/${encodeURIComponent(currentStory.id)}/chapter/${encodeURIComponent(nextChapter)}`;
+        window.location.hash = `read/${encodeURIComponent(currentStory.id)}/chapter/${getFirstChapNum(currentStory) + nextIndex}`;
         return;
     }
 
@@ -765,7 +815,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                     <p style="color: #ef4444; text-align: center;">Không thể tải dữ liệu chương này.</p>
                 `;
             } else {
-                const chapTitle = data.title || `Chương ${globalChapIndex}`;
+                const chapTitle = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
                 let contentHTML = '';
                 if (Array.isArray(data.content)) {
                     contentHTML = data.content.map(p => `<p>${p}</p>`).join('');
@@ -783,8 +833,8 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
             }
             chaptersContainer.appendChild(chapterBlock);
             if (!data.error) {
-                if (singleChapter) storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${data.title || `Chương ${globalChapIndex}`}</p>`;
-                if (!append && idx === 0) readerTopTitle.textContent = data.title || `Chương ${globalChapIndex}`;
+                if (singleChapter) storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${cleanChapterTitle(data.title, `Chương ${globalChapIndex}`)}</p>`;
+                if (!append && idx === 0) readerTopTitle.textContent = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
             }
         });
 
@@ -988,7 +1038,8 @@ function updateChapterSelect() {
         currentStory.chapters.forEach((chapterFile, index) => {
             const option = document.createElement('option');
             option.value = index;
-            option.textContent = `Chương ${firstChapNum + index}`;
+            const t = Array.isArray(currentStory.chapterTitles) ? cleanChapterTitle(currentStory.chapterTitles[index], '') : '';
+            option.textContent = t || `Chương ${firstChapNum + index}`;
             option.selected = index === currentChapterIndex;
             chapterSelect.appendChild(option);
         });
@@ -1007,8 +1058,7 @@ function updateChapterSelect() {
 
     chapterSelect.onchange = (e) => {
         if (currentReaderMode === 'single') {
-            const chapterFile = currentStory.chapters[Number(e.target.value)];
-            window.location.hash = `read/${encodeURIComponent(currentStory.id)}/chapter/${encodeURIComponent(chapterFile)}`;
+            window.location.hash = `read/${encodeURIComponent(currentStory.id)}/chapter/${getFirstChapNum(currentStory) + Number(e.target.value)}`;
         } else {
             window.location.hash = `read/${encodeURIComponent(currentStory.id)}/page/${e.target.value}`;
         }

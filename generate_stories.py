@@ -38,6 +38,8 @@ def main():
         entries = os.listdir(DATA_DIR)
         story_folders = [e for e in entries if os.path.isdir(os.path.join(DATA_DIR, e)) and e.lower() != 'audio']
         story_folders.sort(key=natural_key)
+        base_folders = set(story_folders)
+        story_folders = [f for f in story_folders if not (f.lower().endswith('_v2') and f[:-3] in base_folders)]
 
         for folder in story_folders:
             folder_path = os.path.join(DATA_DIR, folder)
@@ -59,6 +61,16 @@ def main():
             if not first_chap_val and files:
                 first_chap_val = extract_number(files[0])
 
+            chapter_titles = []
+            for rel in files:
+                title = ""
+                try:
+                    with open(os.path.join(folder_path, rel), 'r', encoding='utf-8') as cf:
+                        title = str(json.load(cf).get('title') or '').lstrip('#*-> ').strip()
+                except Exception:
+                    title = ""
+                chapter_titles.append(title)
+
             story_item = {
                 "id": folder,
                 "title": old_info.get("title", f"Truyện Chữ {folder}"),
@@ -68,7 +80,8 @@ def main():
                 "genres": old_info.get("genres", ["Khác"]),
                 "description": old_info.get("description", "Mô tả đang được cập nhật..."),
                 "first_chap": first_chap_val or "1",
-                "chapters": files  # Chỉ chứa chapters, không dính audio
+                "chapters": files,  # Chỉ chứa chapters, không dính audio
+                "chapterTitles": chapter_titles
             }
             all_stories.append(story_item)
 

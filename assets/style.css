@@ -38,7 +38,7 @@ body.reader-theme-dark {
     --reader-muted: #a3a6ae;
 }
 body.reader-theme-gray {
-    --reader-bg: #303030;
+    --reader-bg: #37332b;
     --reader-text: #f0ecdf;
     --reader-title: #f6f2e7;
     --reader-surface: #383838;
@@ -63,6 +63,7 @@ body.reader-theme-light {
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 84px; scroll-padding-bottom: 120px; }
 
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -277,7 +278,7 @@ body.reading-mode > .site-footer { display: none; }
 
 
 
-.reader-container { max-width: var(--max-content-width); margin: 0 auto; padding: 64px 20px 96px; }
+.reader-container { max-width: var(--max-content-width); margin: 0 auto; padding: 76px 20px 150px; }
 .reader-bottom-controls {
     position: fixed; z-index: 1002; left: 50%;
     bottom: max(12px, env(safe-area-inset-bottom));
@@ -354,7 +355,7 @@ body.reading-mode > .site-footer { display: none; }
 .reader-font-option[data-font-mode="2"] .font-option-sample { font-family: 'Be Vietnam Pro', sans-serif; }
 .theme-swatch { width: 25px; height: 25px; border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 50%; }
 .theme-swatch-dark { background: #1b1c1f; }
-.theme-swatch-gray { background: #303030; }
+.theme-swatch-gray { background: linear-gradient(135deg, #8a7f6a 0%, #4a4438 100%); }
 .theme-swatch-sepia { background: #f4ecd8; }
 .theme-swatch-light { background: #fff; }
 #viewReader .pagination-bar { display: none; }
@@ -362,7 +363,7 @@ body.reading-mode > .site-footer { display: none; }
 .reader-header-info { display: none; }
 .single-chapter-block {
     margin: 0 0 32px; padding: 0;
-    background: transparent; border: 0; border-radius: 0; scroll-margin-top: 64px;
+    background: transparent; border: 0; border-radius: 0; scroll-margin-top: 84px;
 }
 .single-chapter-block:last-child { margin-bottom: 10px; }
 .chapter-divider { text-align: center; margin: 0 0 18px; padding: 8px 0 12px; background: transparent; border: 0; border-radius: 0; }
@@ -444,7 +445,7 @@ body.reading-mode > .site-footer { display: none; }
     .toolbar-left { gap: 8px; }
     .btn-back-story { min-height: 30px; padding: 3px 7px; }
     .reader-top-title { font-size: 0.76rem; }
-    .reader-container { padding: 58px 14px 96px; }
+    .reader-container { padding: 68px 14px 150px; }
     .single-chapter-block { padding: 0; }
     .chapter-divider { margin-bottom: 16px; padding: 8px 0 10px; }
     .chapter-divider h3 { font-size: 1.12rem; }
