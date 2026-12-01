@@ -1,0 +1,9 @@
+{
+  "id": "chap-1",
+  "chapterNumber": 1,
+  "title": "Chương 1: Sư phụ chết rồi",
+  "content": [
+    "Đây là file mẫu cấu trúc dữ liệu TruyenPro để test pipeline đọc cá nhân.",
+    "Nội dung chương dịch đầy đủ được tạo ở máy local bằng Muse Code theo glossary.md, không lưu trong repo public này."
+  ]
+}
