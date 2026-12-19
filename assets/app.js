@@ -834,7 +834,7 @@ function showStoryDetail(storyId) {
             } catch (error) { console.error('Không thể chia sẻ:', error); }
         };
     }
-    const startGroup = savedIndex >= 0 ? Math.floor(savedIndex / 100) + 1 : 1;
+    const startGroup = savedIndex >= 0 ? Math.floor(savedIndex / 10) + 1 : 1;
     renderChapterGroups(totalChapters, startGroup);
     renderChapterListForGroup(startGroup);
     updateReadingModeChoices();
@@ -908,7 +908,7 @@ function updateReadingModeChoices() {
 function renderChapterGroups(totalChapters, activePage = 1) {
     const groupContainer = document.getElementById('chapterGroupContainer');
     groupContainer.classList.remove('hidden');
-    const GROUP_SIZE = 100;
+    const GROUP_SIZE = 10;
     if (totalChapters <= GROUP_SIZE) {
         groupContainer.innerHTML = '';
         return;
@@ -942,8 +942,8 @@ function renderChapterListForGroup(pageNum) {
     }
 
     const firstChapNum = getFirstChapNum(currentStory);
-    const startIndex = (pageNum - 1) * 100;
-    const endIndex = Math.min(startIndex + 100, totalChapters);
+    const startIndex = (pageNum - 1) * 10;
+    const endIndex = Math.min(startIndex + 10, totalChapters);
     const pageFiles = currentStory.chapters.slice(startIndex, endIndex);
 
     let listHTML = '';
