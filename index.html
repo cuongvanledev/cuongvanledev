@@ -2,28 +2,36 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đọc Truyện & Nghe Audio - Chuyên Nghiệp</title>
-    <meta name="description" content="TruyenPro - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tàng Kinh Các · Thư viện truyện cá nhân</title>
+    <meta name="description" content="Tàng Kinh Các - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261202">
+    <link rel="stylesheet" href="./assets/style.css?v=20261219y">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="theme-dark reader-theme-dark">
+    <div class="bg-cosmos" aria-hidden="true">
+        <div class="bg-galaxy"></div>
+        <span class="bg-shooting bg-shooting-1"></span>
+        <span class="bg-shooting bg-shooting-2"></span>
+        <span class="bg-shooting bg-shooting-3"></span>
+    </div>
+    <div class="weather-layer" aria-hidden="true"></div>
 
     <!-- HEADER TOP -->
     <header class="site-header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <span class="logo-icon">📖</span>
-                <span class="logo-text">Truyen<span class="highlight">Pro</span></span>
+                <span class="logo-icon">✦</span>
+                <span class="logo-text">Tàng Kinh Các</span>
             </a>
             
             <nav class="nav-links">
                 <a href="#home" class="nav-home-link active" id="navHome">Trang Chủ</a>
                 <a href="#audio-home" class="nav-home-link" id="navAudioHome">🎧 Kho Audio</a>
+                <a href="#owner" class="nav-home-link" id="navOwner">✦ Ký Chủ</a>
                 <button id="themeToggleBtn" class="btn-theme-toggle" type="button" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
                     <span class="icon-theme">🌙</span>
                 </button>
@@ -33,13 +41,20 @@
 
     <!-- VIEW 1: TRANG CHỦ TRUYỆN CHỮ -->
     <section id="viewHome" class="view-section">
-        <div class="hero-banner">
+        <div class="hero-banner home-hero">
             <div class="hero-content">
-                <h1>Thế Giới Truyện Chữ Đỉnh Cao</h1>
-                <p>Khám phá kho tàng truyện chữ cập nhật liên tục.</p>
+                <span class="home-eyebrow">✦ THIÊN ĐẠO HỆ THỐNG · THƯ VIỆN CÁ NHÂN</span>
+                <h1>Tàng Kinh Các</h1>
+                <p>Nơi lưu giữ các bộ truyện đang tu luyện. Mỗi bộ là một thẻ thiên phú, càng nhiều chương càng cao hạng.</p>
                 <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm kiếm tên truyện, tác giả...">
+                    <span class="search-icon">⌕</span>
+                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm tên truyện, tác giả...">
+                </div>
+                <div class="home-stats">
+                    <span><strong id="homeStatStories">–</strong> bộ truyện</span>
+                    <span><strong id="homeStatChapters">–</strong> chương</span>
+                    <span id="weatherChip" class="weather-chip hidden"></span>
+                    <a href="#owner" class="owner-hero-btn">✦ Bảng ký chủ</a>
                 </div>
             </div>
         </div>
@@ -55,7 +70,7 @@
             </div>
 
             <div class="section-heading">
-                <h2>✨ Danh Sách Truyện Chữ</h2>
+                <h2>◈ Thẻ Thiên Phú</h2>
                 <div class="catalog-controls">
                     <label class="sr-only" for="storySort">Sắp xếp truyện</label>
                     <select id="storySort" class="sort-select">
@@ -67,6 +82,13 @@
                 </div>
             </div>
             <div id="storyGrid" class="story-grid"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 1.1: HỒ SƠ KÝ CHỦ (BẢNG HỆ THỐNG) -->
+    <section id="viewOwner" class="view-section hidden">
+        <div class="container owner-page">
+            <div id="ownerProfile"></div>
         </div>
     </section>
 
@@ -120,71 +142,177 @@
 
     <!-- VIEW 3: TRANG ĐỌC TRUYỆN CHỮ -->
     <section id="viewReader" class="view-section hidden">
-        <div class="reader-toolbar" id="readerToolbar">
-            <div class="toolbar-left">
-                <button class="btn-back-story" id="btnBackToDetail" title="Về trang chi tiết">← Mục lục</button>
-                <span id="readerTopTitle" class="reader-top-title">Đang tải chương...</span>
-            </div>
-        </div>
-        <div class="reader-bottom-controls">
-            <button id="miniPrevChapter" class="reader-quick-nav" type="button" aria-label="Chương trước" title="Chương trước">
-                <span aria-hidden="true">‹</span><span>Trước</span>
+        <div class="reader-dim" id="readerDim" aria-hidden="true"></div>
+
+        <!-- Thanh trên: hiện khi chạm vào trang -->
+        <div class="reader-topbar" id="readerToolbar">
+            <button class="reader-circle-btn" id="btnBackToDetail" type="button" aria-label="Về mục lục truyện" title="Về mục lục truyện">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <div id="readerMiniToolbar" class="reader-controls">
-                <button id="readerControlsToggle" class="reader-controls-toggle" type="button" aria-expanded="false" aria-controls="readerControlsPanel">
-                    <span aria-hidden="true">Aa</span>
-                    <span>Cài đặt đọc</span>
+            <span id="readerTopTitle" class="reader-top-title">Đang tải...</span>
+            <div class="reader-top-pill">
+                <button class="reader-pill-btn" id="btnDownloadChapter" type="button" aria-label="Tải chương đang đọc dạng text" title="Tải chương (.txt)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
-                <section id="readerControlsPanel" class="reader-controls-panel" aria-label="Cài đặt đọc" hidden>
-                    <div class="reader-controls-header">
-                        <div>
-                            <h2>Cài đặt đọc</h2>
-                            <p>Tùy chỉnh cách hiển thị chương truyện</p>
-                        </div>
-                        <button id="readerControlsClose" class="reader-controls-close" type="button" aria-label="Đóng cài đặt">×</button>
-                    </div>
-                    <div class="reader-control-section">
-                        <h3>Cỡ chữ</h3>
-                        <div class="reader-font-size-controls">
-                            <button id="btnFontDec" class="reader-option-button font-size-button" type="button" aria-label="Giảm cỡ chữ">A− <span>Nhỏ hơn</span></button>
-                            <output id="fontSizeDisplay" class="font-size-val" aria-live="polite">19px</output>
-                            <button id="btnFontInc" class="reader-option-button font-size-button" type="button" aria-label="Tăng cỡ chữ">A+ <span>Lớn hơn</span></button>
-                        </div>
-                    </div>
-                    <div class="reader-control-section">
-                        <h3>Phông chữ</h3>
-                        <div class="reader-font-options" role="group" aria-label="Chọn phông chữ">
-                            <button class="reader-font-option" type="button" data-font-mode="0" aria-pressed="false">
-                                <span class="font-option-sample">Aa</span>
-                                <span>Plus Jakarta Sans</span>
-                            </button>
-                            <button class="reader-font-option" type="button" data-font-mode="1" aria-pressed="false">
-                                <span class="font-option-sample">Aa</span>
-                                <span>Lora</span>
-                            </button>
-                            <button class="reader-font-option" type="button" data-font-mode="2" aria-pressed="false">
-                                <span class="font-option-sample">Aa</span>
-                                <span>Be Vietnam Pro</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="reader-control-section">
-                        <h3>Màu nền</h3>
-                        <div class="reader-theme-options" role="group" aria-label="Chọn màu nền đọc">
-                            <button class="r-theme-btn" type="button" data-rtheme="dark" aria-pressed="false"><span class="theme-swatch theme-swatch-dark"></span><span>Xám đen</span></button>
-                            <button class="r-theme-btn" type="button" data-rtheme="gray" aria-pressed="false"><span class="theme-swatch theme-swatch-gray"></span><span>Xám vàng</span></button>
-                            <button class="r-theme-btn" type="button" data-rtheme="sepia" aria-pressed="false"><span class="theme-swatch theme-swatch-sepia"></span><span>Sepia</span></button>
-                            <button class="r-theme-btn" type="button" data-rtheme="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><span>Sáng</span></button>
-                        </div>
-                    </div>
-                </section>
+                <button class="reader-pill-btn" id="btnBookmarkChapter" type="button" aria-label="Đánh dấu chương này" title="Đánh dấu chương" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.6L7 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="reader-pill-btn" id="btnReaderMenu" type="button" aria-label="Thêm lựa chọn" title="Thêm" aria-haspopup="menu" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+                </button>
             </div>
-            <button id="miniNextChapter" class="reader-quick-nav" type="button" aria-label="Chương sau" title="Chương sau">
-                <span>Sau</span><span aria-hidden="true">›</span>
-            </button>
+            <div class="reader-menu" id="readerMenu" role="menu" hidden>
+                <button type="button" role="menuitem" id="menuShareChapter">Chia sẻ chương này</button>
+                <button type="button" role="menuitem" id="menuToggleMode">Đọc từng chương</button>
+                <button type="button" role="menuitem" id="menuGoHome">Về trang chủ</button>
+            </div>
         </div>
 
-        <div class="reader-container">
+        <!-- Thẻ điều khiển dưới: hiện khi chạm vào trang -->
+        <div class="reader-bottom-card" id="readerBottomCard">
+            <div class="reader-card-chapter" id="readerChapterLabel">Đang tải chương...</div>
+            <div class="reader-card-nav">
+                <button id="miniPrevChapter" class="reader-nav-circle" type="button" aria-label="Chương trước" title="Chương trước">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <input id="readerProgress" class="reader-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="Tiến độ đọc, kéo để cuộn tới vị trí">
+                <button id="miniNextChapter" class="reader-nav-circle" type="button" aria-label="Chương sau" title="Chương sau">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <div class="reader-card-nav-labels" aria-hidden="true">
+                <span id="miniPrevLabel">Chương trước</span>
+                <span id="readerProgressText">0%</span>
+                <span id="miniNextLabel">Chương sau</span>
+            </div>
+            <div class="reader-card-actions">
+                <button class="reader-action" id="btnReaderToc" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>
+                    <span>Mục lục</span>
+                </button>
+                <button class="reader-action" id="btnReaderDayNight" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span id="dayNightLabel">Ban ngày</span>
+                </button>
+                <button class="reader-action" id="btnReaderSettings" type="button" aria-haspopup="dialog" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M12 7v13M8.5 20h7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.5 11.5h4M17.5 11.5v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Cài đặt</span>
+                </button>
+                <button class="reader-action" id="btnReaderComments" type="button" aria-haspopup="dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4.5 4V6a1 1 0 0 1 .5-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                    <span>Bình luận</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Nền mờ cho các bảng trượt lên -->
+        <div class="reader-sheet-backdrop" id="readerSheetBackdrop" hidden></div>
+
+        <!-- Bảng cài đặt đọc -->
+        <section id="readerControlsPanel" class="reader-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt đọc" hidden>
+            <div class="reader-sheet-grab" aria-hidden="true"></div>
+            <div class="reader-controls-header">
+                <div>
+                    <h2>Cài đặt đọc</h2>
+                    <p>Tùy chỉnh cách hiển thị chương truyện</p>
+                </div>
+                <button id="readerControlsClose" class="reader-controls-close" type="button" aria-label="Đóng cài đặt">×</button>
+            </div>
+            <div class="reader-control-section">
+                <h3>Cỡ chữ</h3>
+                <div class="reader-font-size-controls">
+                    <button id="btnFontDec" class="reader-option-button font-size-button" type="button" aria-label="Giảm cỡ chữ">A− <span>Nhỏ hơn</span></button>
+                    <output id="fontSizeDisplay" class="font-size-val" aria-live="polite">20px</output>
+                    <button id="btnFontInc" class="reader-option-button font-size-button" type="button" aria-label="Tăng cỡ chữ">A+ <span>Lớn hơn</span></button>
+                </div>
+                <input id="fontSizeRange" class="reader-progress reader-font-range" type="range" min="14" max="28" step="1" value="20" aria-label="Kéo để chỉnh cỡ chữ">
+            </div>
+            <div class="reader-control-section">
+                <h3>Phông chữ</h3>
+                <div class="reader-font-options" role="group" aria-label="Chọn phông chữ">
+                    <button class="reader-font-option" type="button" data-font-mode="0" aria-pressed="false">
+                        <span class="font-option-sample">Aa</span>
+                        <span>Plus Jakarta Sans</span>
+                    </button>
+                    <button class="reader-font-option" type="button" data-font-mode="1" aria-pressed="false">
+                        <span class="font-option-sample">Aa</span>
+                        <span>Lora</span>
+                    </button>
+                    <button class="reader-font-option" type="button" data-font-mode="2" aria-pressed="false">
+                        <span class="font-option-sample">Aa</span>
+                        <span>Be Vietnam Pro</span>
+                    </button>
+                </div>
+            </div>
+            <div class="reader-control-section">
+                <h3>Khoảng cách dòng</h3>
+                <div class="reader-line-options" role="group" aria-label="Chọn khoảng cách dòng">
+                    <button class="reader-line-option" type="button" data-line-height="1.6" aria-pressed="false">Gọn</button>
+                    <button class="reader-line-option" type="button" data-line-height="1.8" aria-pressed="false">Vừa</button>
+                    <button class="reader-line-option" type="button" data-line-height="2" aria-pressed="false">Thoáng</button>
+                </div>
+            </div>
+            <div class="reader-control-section">
+                <h3>Màu nền</h3>
+                <div class="reader-theme-options" role="group" aria-label="Chọn màu nền đọc">
+                    <button class="r-theme-btn" type="button" data-rtheme="dark" aria-pressed="false"><span class="theme-swatch theme-swatch-dark"></span><span>Xám đen</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="gray" aria-pressed="false"><span class="theme-swatch theme-swatch-gray"></span><span>Xám vàng</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="sepia" aria-pressed="false"><span class="theme-swatch theme-swatch-sepia"></span><span>Sepia</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><span>Sáng</span></button>
+                </div>
+            </div>
+            <div class="reader-control-section">
+                <h3>Cách đọc</h3>
+                <div class="reader-line-options reader-mode-options" role="group" aria-label="Chọn cách đọc">
+                    <button class="reader-mode-option" type="button" data-reader-mode="group" aria-pressed="false">Nhóm 10 chương</button>
+                    <button class="reader-mode-option" type="button" data-reader-mode="single" aria-pressed="false">Từng chương</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bảng mục lục -->
+        <section id="readerTocSheet" class="reader-sheet reader-toc-sheet" role="dialog" aria-modal="true" aria-label="Mục lục" hidden>
+            <div class="reader-sheet-grab" aria-hidden="true"></div>
+            <div class="reader-controls-header">
+                <div>
+                    <h2>Mục lục</h2>
+                    <p id="readerTocSubtitle">Danh sách chương</p>
+                </div>
+                <button id="readerTocClose" class="reader-controls-close" type="button" aria-label="Đóng mục lục">×</button>
+            </div>
+            <form id="readerTocJumpForm" class="reader-toc-jump">
+                <input id="readerTocJumpInput" type="number" inputmode="numeric" min="1" step="1" placeholder="Nhảy tới chương số...">
+                <button type="submit">Đi tới</button>
+            </form>
+            <div id="readerTocList" class="reader-toc-list"></div>
+        </section>
+
+        <!-- Bảng bình luận (lưu trên máy) -->
+        <section id="readerCommentSheet" class="reader-sheet" role="dialog" aria-modal="true" aria-label="Bình luận chương này" hidden>
+            <div class="reader-sheet-grab" aria-hidden="true"></div>
+            <div class="reader-controls-header">
+                <div>
+                    <h2>Bình luận</h2>
+                    <p id="readerCommentSubtitle">Chương này · lưu trên máy của bạn</p>
+                </div>
+                <button id="readerCommentClose" class="reader-controls-close" type="button" aria-label="Đóng bình luận">×</button>
+            </div>
+            <div id="readerCommentList" class="reader-comment-list"></div>
+            <form id="readerCommentForm" class="reader-comment-form">
+                <textarea id="readerCommentInput" rows="3" maxlength="1000" placeholder="Viết cảm nhận về chương này..."></textarea>
+                <button type="submit">Gửi</button>
+            </form>
+        </section>
+
+        <div class="reader-toast" id="readerToast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Thanh trạng thái nhỏ khi ẩn điều khiển -->
+        <div class="reader-statusbar" id="readerStatusbar" aria-hidden="true">
+            <span id="readerClock">--:--</span>
+            <span id="readerPercent">0%</span>
+        </div>
+
+        <div class="reader-container" id="readerContainer">
             <nav class="pagination-bar top-pagination">
                 <button id="prevButton" class="btn-page" type="button">← Phần trước</button>
                 <div class="select-wrapper">
@@ -238,10 +366,10 @@
     <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
-            <p>© <span id="year"></span> <strong>TruyenPro</strong>. Nền tảng đọc truyện chữ & nghe audio độc lập.</p>
+            <p>© <span id="year"></span> <strong>Tàng Kinh Các</strong>. Nền tảng đọc truyện chữ & nghe audio độc lập.</p>
         </div>
     </footer>
 
-    <script src="./assets/app.js?v=20261202"></script>
+    <script src="./assets/app.js?v=20261219y"></script>
 </body>
 </html>

@@ -1,11 +1,252 @@
 const CHAPTERS_PER_PAGE = 10;
 
+// ============================================================
+// HỒ SƠ KÝ CHỦ — sửa thông tin hiển thị ngay tại đây
+// Chỉ số / tiến độ bên dưới là minh họa phong cách hệ thống,
+// bạn đổi số tùy ý, trang tự vẽ lại.
+// ============================================================
+const OWNER_PROFILE = {
+    name: 'Lê Văn Cường',
+    avatarLetter: 'C',
+    level: 31, // sửa tay khi lên cấp, không lưu ngày sinh trong code
+    expPercent: 22,
+    title: 'Lập trình viên · Người tu luyện công nghệ',
+    realm: 'Không thể dò xét',
+    status: 'Đang ẩn mình tu luyện',
+    quote: 'Thiên Đạo Thù Cần ắt sẽ ban cho người chăm chỉ quả ngọt xứng đáng.',
+    info: [
+        ['Họ và tên', 'Lê Văn Cường'],
+        ['Thân phận', 'Không thể dò xét'],
+        ['Thiên phú', '???'],
+        ['Nghề nghiệp', 'Lập trình viên'],
+        ['Khu vực', 'Việt Nam'],
+        ['Chủ tu', 'Fullstack + AI ứng dụng'],
+        ['Phó tu', 'Vọc phần cứng, motor, BLE'],
+        ['Sở thích', 'Đọc truyện'],
+        ['Phong cách', 'Kiếm khách áo trắng dưới trăng']
+    ],
+    stats: [
+        ['Lập trình', 86],
+        ['AI ứng dụng', 68],
+        ['Tiên hiệp / truyện chữ', 94],
+        ['Phần cứng / điện tử', 74],
+        ['Kiên trì cày cuốc', 92],
+        ['Tiếng Anh', 42]
+    ],
+    skills: [
+        ['Thiên Đạo Thù Cần', 'SSS', 'Càng chăm chỉ càng mạnh, không bình cảnh'],
+        ['Pipeline dịch truyện', 'S', 'Tải truyện, dịch, xuất bản web, gen audio'],
+        ['Chẩn đoán motor', 'A', 'Đo đạc tách lỗi từng bước, không đoán mò'],
+        ['BLE / Bluetooth LE', 'A', 'Giải mã giao thức thiết bị, dựng app thay thế'],
+        ['Tự động hoá', 'S', 'Tool Python, script, workflow một chạm']
+    ],
+    equipment: [
+        ['💻', 'Laptop Ubuntu', 'Pháp bảo chủ tu, chạy pipeline và tool'],
+        ['📱', 'iPhone 14 Pro', 'Máy đọc / nghe truyện hằng ngày'],
+        ['⌚', 'Huawei Watch GT6', 'Đang nghiên cứu app chỉ đường tự làm'],
+        ['📖', 'Tàng Kinh Các', 'Web đọc truyện cá nhân, 1.200+ chương']
+    ],
+    quests: [
+        ['Lộ trình 6 tháng Fullstack + AI ứng dụng', 35],
+        ['Pipeline truyện tiên hiệp: dịch → web → audio', 62],
+        ['App thay thế chống trộm xe Pitech Fox', 78],
+        ['App chỉ đường tự làm cho Watch GT6', 20]
+    ],
+    achievements: [
+        '🏆 Dựng Tàng Kinh Các từ con số 0',
+        '⚔️ Giải mã giao thức khoá chống trộm xe',
+        '🎧 Audio Studio gen truyện song song nhiều luồng',
+        '🛠️ Hồi sinh máy bơm, quạt, motor đủ loại',
+        '🌙 Đọc truyện hệ thống tới chương nghìn'
+    ]
+};
+
+let ownerImagesPromise = null;
+function ensureOwnerImages() {
+    if (window.OWNER_IMAGES) return Promise.resolve(window.OWNER_IMAGES);
+    if (!ownerImagesPromise) {
+        ownerImagesPromise = new Promise(resolve => {
+            const script = document.createElement('script');
+            script.src = './assets/owner-images.js?v=20261219q';
+            script.onload = () => resolve(window.OWNER_IMAGES || {});
+            script.onerror = () => resolve({});
+            document.head.appendChild(script);
+        });
+    }
+    return ownerImagesPromise;
+}
+function applyOwnerImages() {
+    const images = window.OWNER_IMAGES || {};
+    const wrap = document.querySelector('.sys-dragon-wrap');
+    if (!wrap) return;
+    if (images.dragon && !wrap.querySelector('.sys-dragon')) {
+        const dragon = document.createElement('img');
+        dragon.className = 'sys-dragon';
+        dragon.src = images.dragon;
+        dragon.alt = '';
+        dragon.setAttribute('aria-hidden', 'true');
+        wrap.insertBefore(dragon, wrap.firstChild);
+    }
+    const avatar = wrap.querySelector('.sys-avatar');
+    if (images.avatar && avatar && !avatar.querySelector('img')) {
+        avatar.innerHTML = `<img src="${images.avatar}" alt="Avatar ký chủ">`;
+    }
+}
+
+function renderOwnerProfile() {
+    const el = document.getElementById('ownerProfile');
+    if (!el) return;
+    ensureOwnerImages().then(applyOwnerImages);
+    if (el.dataset.rendered) return;
+    const o = OWNER_PROFILE;
+    const level = o.level;
+    const expPercent = o.expPercent;
+    const statRows = o.stats.map(([label, value]) => `
+        <div class="sys-stat">
+            <div class="sys-stat-head"><span>${label}</span><strong class="sys-count" data-count="${value}">0</strong></div>
+            <div class="sys-bar sys-bar-rope" style="--w:${value}%"><span style="--w:${value}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
+        </div>`).join('');
+    const infoRows = o.info.map(([k, v], i) => `
+        <div class="sys-info-row"><span>${k}</span><strong class="sys-tag sys-tag-${i % 6}">${v}</strong></div>`).join('');
+    const skillRows = o.skills.map(([name, rank, desc]) => `
+        <div class="sys-skill">
+            <span class="sys-rank sys-rank-${rank.toLowerCase()}">${rank}</span>
+            <div><strong>${name}</strong><p>${desc}</p></div>
+        </div>`).join('');
+    const equipRows = o.equipment.map(([icon, name, desc]) => `
+        <div class="sys-equip"><span class="sys-equip-icon">${icon}</span>
+            <div><strong>${name}</strong><p>${desc}</p></div>
+        </div>`).join('');
+    const questRows = o.quests.map(([name, value]) => `
+        <div class="sys-quest">
+            <div class="sys-stat-head"><span>${name}</span><strong class="sys-count" data-count="${value}" data-suffix="%">0%</strong></div>
+            <div class="sys-bar sys-bar-quest"><span style="--w:${value}%"></span></div>
+        </div>`).join('');
+    const badges = o.achievements.map(a => `<span class="sys-badge">${a}</span>`).join('');
+
+    el.innerHTML = `
+    <div class="sys-panel">
+        <div class="sys-embers" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<span style="left:${(i * 53) % 100}%;--s:${2 + (i % 3)}px;--d:${7 + (i % 6)}s;--delay:${-(i * 1.37) % 9}s;--sway:${(i % 2 ? 1 : -1) * (14 + (i % 4) * 9)}px"></span>`).join('')}</div>
+        <div class="sys-panel-top">
+            <span class="sys-panel-tag">✦ THIÊN ĐẠO HỆ THỐNG ✦</span>
+            <span class="sys-online"><i></i>${o.status}</span>
+        </div>
+        <div class="sys-hero">
+            <div class="sys-dragon-wrap">
+                ${(window.OWNER_IMAGES || {}).dragon ? `<img class="sys-dragon" src="${window.OWNER_IMAGES.dragon}" alt="" aria-hidden="true">` : ''}
+                <div class="sys-avatar">${(window.OWNER_IMAGES || {}).avatar ? `<img src="${window.OWNER_IMAGES.avatar}" alt="Avatar ký chủ">` : `<span>${o.avatarLetter || o.name.charAt(0)}</span>`}</div>
+            </div>
+            <div class="sys-hero-info">
+                <div class="sys-name-row">
+                    <h1>${o.name}</h1>
+                    <span class="sys-level">Lv.${level}</span>
+                </div>
+                <p class="sys-title">${o.title}</p>
+                <p class="sys-realm">Cảnh giới: <strong>${o.realm}</strong></p>
+                <div class="sys-exp">
+                    <div class="sys-exp-head">
+                        <span class="sys-exp-label">✦ Kinh nghiệm tu luyện</span>
+                        <strong class="sys-exp-pct sys-count" data-count="${expPercent}" data-suffix="%">0%</strong>
+                    </div>
+                    <div class="sys-exp-track">
+                        <span class="sys-exp-node sys-exp-node-now">Lv.${level}</span>
+                        <div class="sys-bar sys-bar-exp sys-bar-rope" style="--w:${expPercent}%" role="progressbar" aria-valuenow="${expPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Kinh nghiệm tới cấp ${level + 1}"><span style="--w:${expPercent}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
+                        <span class="sys-exp-node sys-exp-node-next">Lv.${level + 1}</span>
+                    </div>
+                    <p class="sys-exp-foot">Còn <strong>${100 - expPercent}%</strong> nữa đột phá cấp ${level + 1} · Thiên Đạo Thù Cần đang cộng dồn</p>
+                </div>
+            </div>
+        </div>
+        <blockquote class="sys-quote"><span>“${o.quote}”</span></blockquote>
+        <div class="sys-tabs" role="tablist" aria-label="Mục hồ sơ">
+            <button class="sys-tab active" type="button" role="tab" aria-selected="true" data-sys-tab="profile">◈ Hồ sơ</button>
+            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="skills">⚔ Kỹ năng</button>
+            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="quests">🏆 Nhiệm vụ</button>
+        </div>
+        <div class="sys-tab-panel active" data-sys-panel="profile">
+            <div class="sys-grid">
+                <section class="sys-card">
+                    <h2>◈ Thông tin ký chủ</h2>
+                    ${infoRows}
+                </section>
+                <section class="sys-card">
+                    <h2>◈ Thuộc tính</h2>
+                    ${statRows}
+                </section>
+            </div>
+        </div>
+        <div class="sys-tab-panel" data-sys-panel="skills" hidden>
+            <div class="sys-grid">
+                <section class="sys-card">
+                    <h2>◈ Kỹ năng</h2>
+                    ${skillRows}
+                </section>
+                <section class="sys-card">
+                    <h2>◈ Trang bị</h2>
+                    ${equipRows}
+                </section>
+            </div>
+        </div>
+        <div class="sys-tab-panel" data-sys-panel="quests" hidden>
+            <div class="sys-grid">
+                <section class="sys-card sys-card-wide">
+                    <h2>◈ Nhiệm vụ đang làm</h2>
+                    ${questRows}
+                </section>
+                <section class="sys-card sys-card-wide">
+                    <h2>◈ Thành tựu</h2>
+                    <div class="sys-badges">${badges}</div>
+                </section>
+            </div>
+        </div>
+        <p class="sys-foot">Tàng Kinh Các · Web đọc truyện cá nhân của ${o.name} · Chỉ số mang tính minh họa phong cách hệ thống</p>
+    </div>`;
+    el.dataset.rendered = '1';
+    el.querySelectorAll('.sys-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            el.querySelectorAll('.sys-tab').forEach(t => {
+                const active = t === tab;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+            el.querySelectorAll('.sys-tab-panel').forEach(panel => {
+                const active = panel.dataset.sysPanel === tab.dataset.sysTab;
+                panel.hidden = !active;
+                panel.classList.toggle('active', active);
+                if (active) animateSysCounts(panel);
+            });
+        });
+    });
+    animateSysCounts(el);
+}
+
+function animateSysCounts(root) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.sys-count').forEach(el => {
+        const target = Number(el.dataset.count) || 0;
+        const suffix = el.dataset.suffix || '';
+        if (reduceMotion) { el.textContent = target + suffix; return; }
+        const start = performance.now();
+        const duration = 750;
+        const tick = now => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    });
+}
+
+
+
 let storiesData = [];
 let audioStoriesData = [];
 let currentStory = null;
 let currentAudioStory = null;
 let currentPageIndex = 1;
-let currentReaderFontSize = 19;
+let currentReaderFontSize = 20;
+let currentReaderLineHeight = 1.8;
 let currentFontFamilyMode = 0;
 let currentReaderMode = 'group';
 let currentChapterIndex = 0;
@@ -24,9 +265,16 @@ let autoNextEnabled = true;
 let isFetchingNextPage = false;
 let progressSaveTimer = null;
 let autoNextBlockedUntil = 0;
+let readerChromeVisible = false;
+let readerChromeTimer = null;
+let readerToastTimer = null;
+let readerProgressDragging = false;
+let currentChapterFile = null;
+let currentChapterTitle = '';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const viewHome = document.getElementById('viewHome');
+const viewOwner = document.getElementById('viewOwner');
 const viewAudioHome = document.getElementById('viewAudioHome');
 const viewDetail = document.getElementById('viewDetail');
 const viewReader = document.getElementById('viewReader');
@@ -100,16 +348,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 window.addEventListener('hashchange', handleRouting);
 
+let lastRouteOrder = 0;
 function handleRouting() {
     const hash = window.location.hash.replace('#', '') || 'home';
     const parts = hash.split('/');
+    const routeOrder = { home: 0, owner: 1, 'audio-home': 2, story: 3, read: 4, audio: 5 }[parts[0]] ?? 0;
+    document.documentElement.style.setProperty('--page-from-x', routeOrder >= lastRouteOrder ? '26px' : '-26px');
+    lastRouteOrder = routeOrder;
     document.body.classList.toggle('reading-mode', parts[0] === 'read');
 
     if (!viewReader.classList.contains('hidden')) {
         if (progressSaveTimer) clearTimeout(progressSaveTimer);
         saveReadingProgress();
     }
+    if (parts[0] !== 'read') {
+        closeReaderSheets();
+        toggleReaderMenu(false);
+        setReaderChromeVisible(false);
+    }
     viewHome.classList.add('hidden');
+    viewOwner.classList.add('hidden');
     viewAudioHome.classList.add('hidden');
     viewDetail.classList.add('hidden');
     viewReader.classList.add('hidden');
@@ -117,18 +375,26 @@ function handleRouting() {
 
     document.getElementById('navHome').classList.remove('active');
     document.getElementById('navAudioHome').classList.remove('active');
+    document.getElementById('navOwner').classList.remove('active');
 
     if (parts[0] === 'home' || parts[0] === '') {
         viewHome.classList.remove('hidden');
         document.getElementById('navHome').classList.add('active');
-        document.title = "Đọc Truyện Chữ Online - TruyenPro";
+        document.title = "Tàng Kinh Các · Thư viện truyện cá nhân";
+        window.scrollTo(0, 0);
+    }
+    else if (parts[0] === 'owner') {
+        renderOwnerProfile();
+        viewOwner.classList.remove('hidden');
+        document.getElementById('navOwner').classList.add('active');
+        document.title = "Hồ sơ ký chủ - Tàng Kinh Các";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'audio-home') {
         viewAudioHome.classList.remove('hidden');
         document.getElementById('navAudioHome').classList.add('active');
         renderContinueAudio();
-        document.title = "Kho Audio .MP3 - TruyenPro";
+        document.title = "Kho Audio .MP3 - Tàng Kinh Các";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'story' && parts[1]) {
@@ -187,6 +453,10 @@ async function loadStories() {
         });
         audioStoriesData = allData.filter(s => s.audioFiles && s.audioFiles.length > 0);
 
+        const statStories = document.getElementById('homeStatStories');
+        const statChapters = document.getElementById('homeStatChapters');
+        if (statStories) statStories.textContent = storiesData.length;
+        if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
         renderStoryGrid(getFilteredStories());
         renderAudioGrid(audioStoriesData);
@@ -209,25 +479,39 @@ function renderStoryGrid(stories) {
         return;
     }
 
+    const elements = [['Kim','⚔','#fbbf24'],['Mộc','❀','#4ade80'],['Thủy','≋','#38bdf8'],['Hỏa','♨','#fb7185'],['Thổ','⬢','#d97706'],['Phong','༄','#5eead4'],['Lôi','ϟ','#c4b5fd']];
     stories.forEach(story => {
         const card = document.createElement('a');
-        card.className = 'story-card';
-        card.href = `#story/${encodeURIComponent(story.id)}`;
-
-        const genresTags = Array.isArray(story.genres) ? story.genres.filter(g => g !== 'Khác').slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
         const totalChaps = story.chapters ? story.chapters.length : 0;
+        const rank = totalChaps >= 1000 ? 'SSS' : totalChaps >= 500 ? 'SS' : totalChaps >= 400 ? 'S' : totalChaps >= 250 ? 'A' : 'B';
+        let hash = 0;
+        const title = String(story.title || story.id || '');
+        for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+        const [elName, elIcon, elColor] = elements[hash % elements.length];
+        const talent = Math.min(100, Math.round(totalChaps / 12));
+        card.className = `story-card talent-card talent-rank-${rank.toLowerCase()}`;
+        card.href = `#story/${encodeURIComponent(story.id)}`;
+        card.style.setProperty('--talent', elColor);
+        const genresTags = Array.isArray(story.genres) ? story.genres.filter(g => g !== 'Khác').slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
         const cover = getCoverUrl(story);
-
         card.innerHTML = `
-            <img src="${cover}" alt="Bìa truyện ${story.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
+            <div class="talent-top">
+                <span class="talent-rank">${rank}</span>
+                <span class="talent-element">${elIcon} ${elName} hệ</span>
+            </div>
+            <div class="talent-cover">
+                <img src="${cover}" alt="Bìa truyện ${story.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
+            </div>
             <div class="story-card-body">
-                <div style="margin-bottom: 4px;">${genresTags}</div>
                 <div class="story-card-title">${story.title}</div>
                 ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}
-                <div class="story-card-meta">
-                    <span>${totalChaps} chương</span>
-                    <span>${story.status || 'Đang cập nhật'}</span>
+                ${genresTags ? `<div class="talent-tags">${genresTags}</div>` : ''}
+                <div class="talent-stats">
+                    <div><span>Số chương</span><strong>${totalChaps.toLocaleString('vi-VN')}</strong></div>
+                    <div><span>Trạng thái</span><strong>${story.status || 'Đang ra'}</strong></div>
                 </div>
+                <div class="talent-bar" aria-hidden="true"><span style="--w:${talent}%"></span></div>
+                <div class="talent-foot"><span>Thiên phú ${talent}</span><span>Khai mở →</span></div>
             </div>
         `;
         storyGrid.appendChild(card);
@@ -319,14 +603,23 @@ function getFilteredStories() {
 function getCoverUrl(story) {
     const cover = story.cover || '';
     if (cover && !cover.includes('picsum.photos')) return cover;
-    const title = String(story.title || story.id || 'TruyenPro');
+    const title = String(story.title || story.id || 'Tàng Kinh Các');
     let hash = 0;
     for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
     const hues = [222, 262, 174, 16, 336, 199, 84, 280];
     const hue = hues[hash % hues.length];
-    const shortTitle = title.length > 42 ? title.slice(0, 42) + '…' : title;
-    const escaped = shortTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},55%,28%)'/><stop offset='1' stop-color='hsl(${(hue + 40) % 360},60%,14%)'/></linearGradient></defs><rect width='400' height='600' fill='url(#g)'/><text x='200' y='280' fill='#f8fafc' font-family='sans-serif' font-size='30' font-weight='700' text-anchor='middle'><tspan x='200' dy='0'>${escaped}</tspan></text><text x='200' y='540' fill='rgba(248,250,252,0.75)' font-family='sans-serif' font-size='18' text-anchor='middle'>TruyenPro</text></svg>`;
+    const words = title.split(' ');
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+        if ((line + ' ' + w).trim().length > 17 && line) { lines.push(line.trim()); line = w; }
+        else line += ' ' + w;
+        if (lines.length === 3) break;
+    }
+    if (line.trim() && lines.length < 4) lines.push(line.trim());
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const tspans = lines.map((l, i) => `<tspan x='200' dy='${i === 0 ? 0 : 42}'>${esc(l)}</tspan>`).join('');
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},55%,28%)'/><stop offset='1' stop-color='hsl(${(hue + 40) % 360},60%,14%)'/></linearGradient></defs><rect width='400' height='600' fill='url(#g)'/><text x='200' y='${300 - lines.length * 21}' fill='#f8fafc' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle'>${tspans}</text><text x='200' y='540' fill='rgba(248,250,252,0.75)' font-family='Georgia,serif' font-size='19' text-anchor='middle'>Tàng Kinh Các</text></svg>`;
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 
@@ -438,6 +731,7 @@ function restorePreferences() {
     const savedSettings = getReadingSettings();
     currentReaderFontSize = savedSettings.fontSize;
     currentFontFamilyMode = savedSettings.fontFamilyMode;
+    currentReaderLineHeight = savedSettings.lineHeight;
     document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
     document.body.classList.add(`reader-theme-${savedSettings.readerTheme}`);
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
@@ -447,20 +741,25 @@ function restorePreferences() {
     });
     document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.documentElement.style.setProperty('--font-family-reader', fontFamilies[currentFontFamilyMode]);
+    document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
-    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 26;
+    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;
     updateReaderFontChoice();
+    updateReaderLineChoice();
+    updateDayNightButton();
 }
 
 function getReadingSettings() {
-    const defaults = { fontSize: 19, fontFamilyMode: 0, readerTheme: 'dark' };
+    const defaults = { fontSize: 20, fontFamilyMode: 0, readerTheme: 'dark', lineHeight: 1.8 };
     try {
         const value = JSON.parse(localStorage.getItem('reader_settings') || '{}');
         return {
-            fontSize: Number.isInteger(value.fontSize) && value.fontSize >= 14 && value.fontSize <= 26 ? value.fontSize : defaults.fontSize,
+            fontSize: Number.isInteger(value.fontSize) && value.fontSize >= 14 && value.fontSize <= 28 ? value.fontSize : defaults.fontSize,
             fontFamilyMode: Number.isInteger(value.fontFamilyMode) && value.fontFamilyMode >= 0 && value.fontFamilyMode < fontFamilies.length ? value.fontFamilyMode : defaults.fontFamilyMode,
-            readerTheme: ['dark', 'gray', 'sepia', 'light'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme
+            readerTheme: ['dark', 'gray', 'sepia', 'light'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme,
+            lineHeight: [1.6, 1.8, 2].includes(value.lineHeight) ? value.lineHeight : defaults.lineHeight
         };
     } catch (error) {
         console.error('Không thể đọc cài đặt đọc đã lưu:', error);
@@ -473,7 +772,8 @@ function saveReadingSettings() {
     setStoredJson('reader_settings', {
         fontSize: currentReaderFontSize,
         fontFamilyMode: currentFontFamilyMode,
-        readerTheme: activeTheme
+        readerTheme: activeTheme,
+        lineHeight: currentReaderLineHeight
     });
 }
 
@@ -661,7 +961,11 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
     currentStory = storiesData.find(s => s.id === storyId);
     if (!currentStory || !currentStory.chapters) return;
     currentReaderMode = readerMode;
-    setReaderBottomControlsVisible(true);
+    readerTopTitle.textContent = currentStory.title;
+    document.getElementById('readerChapterLabel').textContent = 'Đang tải chương...';
+    closeReaderSheets();
+    toggleReaderMenu(false);
+    setReaderChromeVisible(true, true);
     const targetIndex = targetChapFile ? currentStory.chapters.indexOf(targetChapFile) : -1;
     currentChapterIndex = targetIndex >= 0 ? targetIndex : (pageNum - 1) * CHAPTERS_PER_PAGE;
     window.scrollTo(0, 0);
@@ -678,46 +982,419 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
 
     await fetchPageContent(storyId, pageNum, targetChapFile, false, resumeProgress, currentReaderMode === 'single');
     autoNextBlockedUntil = Date.now() + 1000;
-    setReaderBottomControlsVisible(true);
+    setReaderChromeVisible(true, true);
+    updateReaderModeOptions();
     updateChapterSelect();
     updatePaginationButtons();
     updateReaderChapterTitle();
 }
 
 function setupReaderToolbar() {
-    const controls = document.getElementById('readerMiniToolbar');
-    const toggle = document.getElementById('readerControlsToggle');
-    const panel = document.getElementById('readerControlsPanel');
-
-    toggle.addEventListener('click', () => setReaderControlsOpen(panel.hidden));
-    document.getElementById('readerControlsClose').addEventListener('click', () => setReaderControlsOpen(false));
     document.getElementById('miniPrevChapter').addEventListener('click', () => navigateReader(-1));
     document.getElementById('miniNextChapter').addEventListener('click', () => navigateReader(1));
-    document.querySelector('.reader-container').addEventListener('pointerdown', () => setReaderBottomControlsVisible(true));
+    document.getElementById('btnReaderSettings').addEventListener('click', () => setReaderControlsOpen(true));
+    document.getElementById('readerControlsClose').addEventListener('click', () => setReaderControlsOpen(false));
+    document.getElementById('btnReaderToc').addEventListener('click', openReaderToc);
+    document.getElementById('readerTocClose').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('btnReaderComments').addEventListener('click', openReaderComments);
+    document.getElementById('readerCommentClose').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('readerSheetBackdrop').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('btnReaderDayNight').addEventListener('click', toggleReaderDayNight);
+    document.getElementById('btnBookmarkChapter').addEventListener('click', toggleChapterBookmark);
+    document.getElementById('btnDownloadChapter').addEventListener('click', downloadCurrentChapters);
+    document.getElementById('btnReaderMenu').addEventListener('click', event => {
+        event.stopPropagation();
+        toggleReaderMenu();
+    });
+    document.getElementById('menuShareChapter').addEventListener('click', shareCurrentChapter);
+    document.getElementById('menuToggleMode').addEventListener('click', () => {
+        toggleReaderMenu(false);
+        switchReaderMode(currentReaderMode === 'single' ? 'group' : 'single');
+    });
+    document.getElementById('menuGoHome').addEventListener('click', () => {
+        toggleReaderMenu(false);
+        window.location.hash = 'home';
+    });
+    document.getElementById('readerTocJumpForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = document.getElementById('readerTocJumpInput');
+        const chapterNumber = Number(input.value);
+        if (!currentStory || !Number.isInteger(chapterNumber)) return;
+        const idx = chapterNumber - getFirstChapNum(currentStory);
+        if (idx < 0 || idx >= currentStory.chapters.length) {
+            showReaderToast(`Chỉ có chương ${getFirstChapNum(currentStory)} đến ${getFirstChapNum(currentStory) + currentStory.chapters.length - 1}`);
+            return;
+        }
+        goToChapterIndex(idx);
+    });
+    document.getElementById('readerCommentForm').addEventListener('submit', event => {
+        event.preventDefault();
+        saveReaderComment();
+    });
+
+    const progress = document.getElementById('readerProgress');
+    progress.addEventListener('pointerdown', () => { readerProgressDragging = true; });
+    progress.addEventListener('input', () => {
+        const ratio = Number(progress.value) / 1000;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, ratio * maxScroll);
+        updateReaderProgressUI(ratio);
+    });
+    progress.addEventListener('change', () => { readerProgressDragging = false; updateReaderProgressUI(); });
+    progress.addEventListener('pointerup', () => { readerProgressDragging = false; });
+
+    // Chạm vào trang: hiện/ẩn thanh trên + thẻ điều khiển dưới (giống app đọc truyện)
+    const container = document.getElementById('readerContainer');
+    let tapStart = null;
+    container.addEventListener('pointerdown', event => {
+        tapStart = { x: event.clientX, y: event.clientY, time: Date.now() };
+    });
+    container.addEventListener('pointerup', event => {
+        if (!tapStart) return;
+        const moved = Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y);
+        const held = Date.now() - tapStart.time;
+        tapStart = null;
+        if (moved > 12 || held > 450) return;
+        if (event.target.closest('a, button, input, select, textarea')) return;
+        const selection = window.getSelection && window.getSelection().toString();
+        if (selection) return;
+        if (anyReaderSheetOpen()) { closeReaderSheets(); return; }
+        setReaderChromeVisible(!readerChromeVisible);
+    });
+
     document.addEventListener('click', event => {
-        if (!panel.hidden && !controls.contains(event.target)) setReaderControlsOpen(false);
+        const menu = document.getElementById('readerMenu');
+        if (!menu.hidden && !event.target.closest('#readerMenu, #btnReaderMenu')) toggleReaderMenu(false);
     });
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !panel.hidden) {
-            setReaderControlsOpen(false);
-            toggle.focus();
-        }
+        if (event.key !== 'Escape' || viewReader.classList.contains('hidden')) return;
+        if (anyReaderSheetOpen()) closeReaderSheets();
+        else if (!document.getElementById('readerMenu').hidden) toggleReaderMenu(false);
+        else setReaderChromeVisible(false);
     });
+    updateReaderClock();
+    setInterval(updateReaderClock, 30000);
 }
 
+function setReaderChromeVisible(isVisible, autoHide = false) {
+    readerChromeVisible = isVisible;
+    viewReader.classList.toggle('chrome-visible', isVisible);
+    if (readerChromeTimer) { clearTimeout(readerChromeTimer); readerChromeTimer = null; }
+    if (isVisible && autoHide) {
+        readerChromeTimer = setTimeout(() => {
+            if (!anyReaderSheetOpen() && document.getElementById('readerMenu').hidden) {
+                setReaderChromeVisible(false);
+            }
+        }, 3200);
+    }
+    if (isVisible) updateReaderProgressUI();
+}
+
+// Tên cũ giữ lại cho các chỗ gọi sẵn có
 function setReaderBottomControlsVisible(isVisible) {
-    const controls = document.querySelector('.reader-bottom-controls');
-    controls.classList.toggle('reader-bottom-controls-hidden', !isVisible);
-    controls.setAttribute('aria-hidden', String(!isVisible));
-    controls.inert = !isVisible;
+    setReaderChromeVisible(isVisible);
+}
+
+function anyReaderSheetOpen() {
+    return ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet']
+        .some(id => !document.getElementById(id).hidden);
+}
+
+function openReaderSheet(id) {
+    ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet'].forEach(sheetId => {
+        document.getElementById(sheetId).hidden = sheetId !== id;
+    });
+    document.getElementById('readerSheetBackdrop').hidden = false;
+    toggleReaderMenu(false);
+    setReaderChromeVisible(true);
+}
+
+function closeReaderSheets() {
+    ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet'].forEach(sheetId => {
+        document.getElementById(sheetId).hidden = true;
+    });
+    document.getElementById('readerSheetBackdrop').hidden = true;
+    document.getElementById('btnReaderSettings').setAttribute('aria-expanded', 'false');
 }
 
 function setReaderControlsOpen(isOpen) {
-    const panel = document.getElementById('readerControlsPanel');
-    const toggle = document.getElementById('readerControlsToggle');
-    panel.hidden = !isOpen;
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    if (isOpen) setReaderBottomControlsVisible(true);
+    if (isOpen) {
+        updateReaderModeOptions();
+        openReaderSheet('readerControlsPanel');
+        document.getElementById('btnReaderSettings').setAttribute('aria-expanded', 'true');
+    } else {
+        closeReaderSheets();
+    }
+}
+
+function toggleReaderMenu(force) {
+    const menu = document.getElementById('readerMenu');
+    const open = typeof force === 'boolean' ? force : menu.hidden;
+    menu.hidden = !open;
+    document.getElementById('btnReaderMenu').setAttribute('aria-expanded', String(open));
+    if (open) {
+        document.getElementById('menuToggleMode').textContent =
+            currentReaderMode === 'single' ? 'Đọc theo nhóm 10 chương' : 'Đọc từng chương';
+    }
+}
+
+function showReaderToast(message) {
+    const toast = document.getElementById('readerToast');
+    toast.textContent = message;
+    toast.hidden = false;
+    if (readerToastTimer) clearTimeout(readerToastTimer);
+    readerToastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+}
+
+function updateReaderClock() {
+    const el = document.getElementById('readerClock');
+    if (!el) return;
+    const now = new Date();
+    el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function getReaderScrollRatio() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return 0;
+    return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+}
+
+function updateReaderProgressUI(ratio) {
+    const value = typeof ratio === 'number' ? ratio : getReaderScrollRatio();
+    const percent = Math.round(value * 100);
+    if (!readerProgressDragging) {
+        document.getElementById('readerProgress').value = Math.round(value * 1000);
+    }
+    document.getElementById('readerProgressText').textContent = `${percent}%`;
+    document.getElementById('readerPercent').textContent = `${percent}%`;
+}
+
+function getActiveChapterBlock() {
+    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
+    if (!blocks.length) return null;
+    return blocks.find(block => block.getBoundingClientRect().bottom > window.innerHeight * 0.3) || blocks[blocks.length - 1];
+}
+
+function getBookmarkedChapters() {
+    if (!currentStory) return [];
+    try {
+        const value = JSON.parse(localStorage.getItem(`bookmarks_${currentStory.id}`) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function updateBookmarkButton() {
+    const btn = document.getElementById('btnBookmarkChapter');
+    const marked = !!currentChapterFile && getBookmarkedChapters().includes(currentChapterFile);
+    btn.classList.toggle('bookmarked', marked);
+    btn.setAttribute('aria-pressed', String(marked));
+    btn.title = marked ? 'Bỏ đánh dấu chương' : 'Đánh dấu chương';
+}
+
+function toggleChapterBookmark() {
+    if (!currentStory || !currentChapterFile) return;
+    const bookmarks = getBookmarkedChapters();
+    const idx = bookmarks.indexOf(currentChapterFile);
+    if (idx >= 0) bookmarks.splice(idx, 1);
+    else bookmarks.push(currentChapterFile);
+    setStoredJson(`bookmarks_${currentStory.id}`, bookmarks);
+    updateBookmarkButton();
+    showReaderToast(idx >= 0 ? 'Đã bỏ đánh dấu chương này' : 'Đã đánh dấu chương này 🔖');
+}
+
+function downloadCurrentChapters() {
+    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
+    if (!currentStory || !blocks.length) return;
+    const parts = [currentStory.title, ''];
+    blocks.forEach(block => {
+        const heading = block.querySelector('.chapter-kicker-top');
+        if (heading) parts.push(heading.textContent.trim(), '');
+        block.querySelectorAll('.chapter-body p').forEach(p => parts.push(p.textContent.trim(), ''));
+    });
+    const blob = new Blob([parts.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const chapterRef = currentChapterTitle.replace(/[\\/:*?"<>|]/g, '').trim() || 'chuong';
+    link.href = url;
+    link.download = `${currentStory.title} - ${chapterRef}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showReaderToast('Đã tải chương đang đọc (.txt)');
+}
+
+async function shareCurrentChapter() {
+    toggleReaderMenu(false);
+    const url = window.location.href;
+    const title = currentStory ? `${currentStory.title} - ${currentChapterTitle}` : document.title;
+    try {
+        if (navigator.share) await navigator.share({ title, url });
+        else {
+            await navigator.clipboard.writeText(url);
+            showReaderToast('Đã sao chép liên kết chương');
+        }
+    } catch (error) {
+        if (error && error.name !== 'AbortError') showReaderToast('Không chia sẻ được lúc này');
+    }
+}
+
+function switchReaderMode(mode) {
+    if (!currentStory || mode === currentReaderMode) { updateReaderModeOptions(); return; }
+    try { localStorage.setItem(`reader_mode_${currentStory.id}`, mode); } catch (error) {}
+    const chapterFile = currentChapterFile || currentStory.chapters[currentChapterIndex];
+    closeReaderSheets();
+    window.location.hash = getReaderRoute(currentStory.id, chapterFile, mode).slice(1);
+}
+
+function updateReaderModeOptions() {
+    document.querySelectorAll('.reader-mode-option').forEach(button => {
+        const active = button.dataset.readerMode === currentReaderMode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+}
+
+function updateDayNightButton() {
+    const isLight = document.body.classList.contains('reader-theme-light');
+    document.getElementById('dayNightLabel').textContent = isLight ? 'Ban đêm' : 'Ban ngày';
+}
+
+function applyReaderTheme(theme) {
+    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
+    document.body.classList.add(`reader-theme-${theme}`);
+    document.querySelectorAll('.r-theme-btn').forEach(btn => {
+        const active = btn.dataset.rtheme === theme;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+    updateDayNightButton();
+    saveReadingSettings();
+}
+
+function toggleReaderDayNight() {
+    const isLight = document.body.classList.contains('reader-theme-light');
+    applyReaderTheme(isLight ? 'dark' : 'light');
+    showReaderToast(isLight ? 'Đã chuyển nền ban đêm' : 'Đã chuyển nền ban ngày');
+}
+
+function goToChapterIndex(idx) {
+    if (!currentStory || idx < 0 || idx >= currentStory.chapters.length) return;
+    closeReaderSheets();
+    setReaderChromeVisible(false);
+    const chapterFile = currentStory.chapters[idx];
+    const targetHash = getReaderRoute(currentStory.id, chapterFile, currentReaderMode).slice(1);
+    if (window.location.hash.replace('#', '') === targetHash) {
+        const block = chaptersContainer.querySelector(`[data-chapter-file="${CSS.escape(chapterFile)}"]`);
+        if (block) block.scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    window.location.hash = targetHash;
+}
+
+function openReaderToc() {
+    if (!currentStory) return;
+    const firstChapNum = getFirstChapNum(currentStory);
+    const bookmarks = getBookmarkedChapters();
+    document.getElementById('readerTocSubtitle').textContent =
+        `${currentStory.title} · ${currentStory.chapters.length} chương`;
+    const jumpInput = document.getElementById('readerTocJumpInput');
+    jumpInput.min = firstChapNum;
+    jumpInput.max = firstChapNum + currentStory.chapters.length - 1;
+    jumpInput.value = '';
+    const list = document.getElementById('readerTocList');
+    list.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    currentStory.chapters.forEach((chapterFile, idx) => {
+        const num = firstChapNum + idx;
+        const rawTitle = Array.isArray(currentStory.chapterTitles) ? currentStory.chapterTitles[idx] : '';
+        const label = rawTitle ? cleanChapterTitle(rawTitle, `Chương ${num}`) : `Chương ${num}`;
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'reader-toc-item'
+            + (chapterFile === currentChapterFile ? ' active' : '')
+            + (bookmarks.includes(chapterFile) ? ' bookmarked' : '');
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'toc-title';
+        titleSpan.textContent = label;
+        const numSpan = document.createElement('span');
+        numSpan.className = 'toc-num';
+        numSpan.textContent = `#${num}`;
+        item.append(titleSpan, numSpan);
+        item.addEventListener('click', () => goToChapterIndex(idx));
+        fragment.appendChild(item);
+    });
+    list.appendChild(fragment);
+    openReaderSheet('readerTocSheet');
+    const activeItem = list.querySelector('.reader-toc-item.active');
+    if (activeItem) activeItem.scrollIntoView({ block: 'center' });
+}
+
+function getChapterComments() {
+    if (!currentStory || !currentChapterFile) return [];
+    try {
+        const value = JSON.parse(localStorage.getItem(`comments_${currentStory.id}_${currentChapterFile}`) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function renderReaderComments() {
+    const list = document.getElementById('readerCommentList');
+    document.getElementById('readerCommentSubtitle').textContent =
+        `${currentChapterTitle || 'Chương này'} · lưu trên máy của bạn`;
+    const comments = getChapterComments();
+    list.innerHTML = '';
+    if (!comments.length) {
+        const empty = document.createElement('p');
+        empty.className = 'reader-comment-empty';
+        empty.textContent = 'Chưa có bình luận nào cho chương này. Viết dòng đầu tiên đi bạn.';
+        list.appendChild(empty);
+        return;
+    }
+    comments.forEach((comment, idx) => {
+        const item = document.createElement('div');
+        item.className = 'reader-comment-item';
+        const text = document.createElement('p');
+        text.textContent = comment.text;
+        const meta = document.createElement('div');
+        meta.className = 'reader-comment-meta';
+        const time = document.createElement('span');
+        time.textContent = new Date(comment.at).toLocaleString('vi-VN');
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'reader-comment-delete';
+        del.textContent = 'Xoá';
+        del.addEventListener('click', () => {
+            const next = getChapterComments();
+            next.splice(idx, 1);
+            setStoredJson(`comments_${currentStory.id}_${currentChapterFile}`, next);
+            renderReaderComments();
+        });
+        meta.append(time, del);
+        item.append(text, meta);
+        list.appendChild(item);
+    });
+}
+
+function openReaderComments() {
+    renderReaderComments();
+    openReaderSheet('readerCommentSheet');
+}
+
+function saveReaderComment() {
+    const input = document.getElementById('readerCommentInput');
+    const text = input.value.trim();
+    if (!text || !currentStory || !currentChapterFile) return;
+    const comments = getChapterComments();
+    comments.push({ text, at: Date.now() });
+    setStoredJson(`comments_${currentStory.id}_${currentChapterFile}`, comments);
+    input.value = '';
+    renderReaderComments();
+    showReaderToast('Đã lưu bình luận trên máy');
 }
 
 function updateReaderFontChoice() {
@@ -728,26 +1405,42 @@ function updateReaderFontChoice() {
     });
 }
 
+function updateReaderLineChoice() {
+    document.querySelectorAll('.reader-line-option').forEach(button => {
+        const isSelected = Number(button.dataset.lineHeight) === currentReaderLineHeight;
+        button.classList.toggle('active', isSelected);
+        button.setAttribute('aria-pressed', String(isSelected));
+    });
+}
+
 function setReaderFontSize(size) {
-    currentReaderFontSize = Math.max(14, Math.min(26, size));
+    currentReaderFontSize = Math.max(14, Math.min(28, size));
     document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
-    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 26;
+    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;
     saveReadingSettings();
 }
 
 function updateReaderChapterTitle() {
-    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
-    if (!blocks.length) return;
-    const activeBlock = blocks.find(block => block.getBoundingClientRect().bottom > window.innerHeight * 0.3) || blocks[0];
-    const heading = activeBlock.querySelector('.chapter-divider h3');
-    if (heading) readerTopTitle.textContent = heading.textContent;
+    const block = getActiveChapterBlock();
+    if (!block) return;
+    const kicker = block.querySelector('.chapter-kicker-top');
+    if (kicker) {
+        currentChapterTitle = kicker.textContent.trim();
+        document.getElementById('readerChapterLabel').textContent =
+            currentChapterTitle.replace(/^Chương\s+(\d+)\s*[:.\-]?\s*/i, 'Chương $1 · ');
+    }
+    if (block.dataset.chapterFile) currentChapterFile = block.dataset.chapterFile;
+    if (currentStory) readerTopTitle.textContent = currentStory.title;
+    updateBookmarkButton();
 }
 
 function navigateReader(direction) {
     if (!currentStory || !currentStory.chapters.length) return;
-    setReaderControlsOpen(false);
+    closeReaderSheets();
+    toggleReaderMenu(false);
     if (currentReaderMode === 'single') {
         const nextIndex = currentChapterIndex + direction;
         if (nextIndex < 0 || nextIndex >= currentStory.chapters.length) return;
@@ -811,11 +1504,18 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
 
             if (data.error) {
                 chapterBlock.innerHTML = `
-                    <div class="chapter-divider"><h3>Chương ${globalChapIndex}</h3></div>
+                    <div class="chapter-divider">
+                        <div class="chapter-kicker-top">Chương ${globalChapIndex}</div>
+                        <div class="chapter-eyebrow">Chương ${globalChapIndex}</div>
+                        <div class="chapter-rule"></div>
+                    </div>
                     <p style="color: #ef4444; text-align: center;">Không thể tải dữ liệu chương này.</p>
                 `;
             } else {
                 const chapTitle = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
+                const titleMatch = chapTitle.match(/^Chương\s+(\d+)\s*[:.\-]?\s*(.*)$/i);
+                const chapNumLabel = titleMatch ? titleMatch[1] : String(globalChapIndex);
+                const chapName = titleMatch ? titleMatch[2].trim() : chapTitle;
                 let contentHTML = '';
                 if (Array.isArray(data.content)) {
                     contentHTML = data.content.map(p => `<p>${p}</p>`).join('');
@@ -825,16 +1525,17 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
 
                 chapterBlock.innerHTML = `
                     <div class="chapter-divider">
-                        <span class="chapter-story-name">${currentStory.title}</span>
-                        <h3>${chapTitle}</h3>
+                        <div class="chapter-kicker-top">${chapTitle}</div>
+                        <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
+                        ${chapName ? `<h3>${chapName}</h3>` : ''}
+                        <div class="chapter-rule"></div>
                     </div>
                     <div class="chapter-body">${contentHTML}</div>
                 `;
             }
             chaptersContainer.appendChild(chapterBlock);
-            if (!data.error) {
-                if (singleChapter) storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${cleanChapterTitle(data.title, `Chương ${globalChapIndex}`)}</p>`;
-                if (!append && idx === 0) readerTopTitle.textContent = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
+            if (!data.error && singleChapter) {
+                storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${cleanChapterTitle(data.title, `Chương ${globalChapIndex}`)}</p>`;
             }
         });
 
@@ -873,8 +1574,11 @@ function setupAutoNextChapter() {
         previousScrollY = currentScrollY;
         if (viewReader.classList.contains('hidden')) return;
 
-        if (scrollDelta > 2 && currentScrollY > 120) setReaderBottomControlsVisible(false);
-        else if (scrollDelta < -2 || currentScrollY <= 120) setReaderBottomControlsVisible(true);
+        if (Math.abs(scrollDelta) > 4 && !anyReaderSheetOpen()) {
+            setReaderChromeVisible(false);
+            toggleReaderMenu(false);
+        }
+        updateReaderProgressUI();
 
         if (!autoNextEnabled || isFetchingNextPage) return;
         scheduleProgressSave();
@@ -1083,6 +1787,8 @@ function updatePaginationButtons() {
         : `Phần ${currentPageIndex} / ${totalPages}`;
     document.getElementById('miniPrevChapter').disabled = isFirst;
     document.getElementById('miniNextChapter').disabled = isLast;
+    document.getElementById('miniPrevLabel').textContent = isSingle ? 'Chương trước' : 'Phần trước';
+    document.getElementById('miniNextLabel').textContent = isSingle ? 'Chương sau' : 'Phần sau';
     prevButton.onclick = prevButtonBottom.onclick = () => navigateReader(-1);
     nextButton.onclick = nextButtonBottom.onclick = () => navigateReader(1);
 }
@@ -1111,8 +1817,22 @@ function setupEventListeners() {
         localStorage.setItem('site_theme', isLight ? 'light' : 'dark');
     };
 
-    document.getElementById('btnFontInc').onclick = () => setReaderFontSize(currentReaderFontSize + 2);
-    document.getElementById('btnFontDec').onclick = () => setReaderFontSize(currentReaderFontSize - 2);
+    document.getElementById('btnFontInc').onclick = () => setReaderFontSize(currentReaderFontSize + 1);
+    document.getElementById('btnFontDec').onclick = () => setReaderFontSize(currentReaderFontSize - 1);
+    document.getElementById('fontSizeRange').addEventListener('input', event => {
+        setReaderFontSize(Number(event.target.value));
+    });
+    document.querySelectorAll('.reader-line-option').forEach(button => {
+        button.onclick = () => {
+            currentReaderLineHeight = Number(button.dataset.lineHeight);
+            document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
+            updateReaderLineChoice();
+            saveReadingSettings();
+        };
+    });
+    document.querySelectorAll('.reader-mode-option').forEach(button => {
+        button.onclick = () => switchReaderMode(button.dataset.readerMode);
+    });
 
     document.querySelectorAll('.reader-font-option').forEach(button => {
         button.onclick = () => {
@@ -1124,16 +1844,72 @@ function setupEventListeners() {
     });
 
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
-        btn.onclick = (e) => {
-            const theme = e.currentTarget.dataset.rtheme;
-            document.querySelectorAll('.r-theme-btn').forEach(b => {
-                const active = b === e.currentTarget;
-                b.classList.toggle('active', active);
-                b.setAttribute('aria-pressed', String(active));
-            });
-            document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
-            document.body.classList.add(`reader-theme-${theme}`);
-            saveReadingSettings();
-        };
+        btn.onclick = (e) => applyReaderTheme(e.currentTarget.dataset.rtheme);
     });
 }
+// ===== Thời tiết theo định vị: giao diện đổi theo trời thật nơi bạn ở =====
+function weatherModeFromCode(code) {
+    if ([200, 386, 389, 392, 395].includes(code)) return 'storm';
+    if ([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 320, 353, 356, 359, 362, 365, 374, 377].includes(code)) return 'rain';
+    if ([143, 248, 260].includes(code)) return 'fog';
+    if ([119, 122].includes(code)) return 'cloud';
+    if (code === 116) return 'partly';
+    return 'clear';
+}
+const WEATHER_LABELS = { clear: 'Trời quang', partly: 'Ít mây', cloud: 'Nhiều mây', fog: 'Sương mù', rain: 'Đang mưa', storm: 'Mưa giông' };
+const WEATHER_ICONS = { clear: '☀️', partly: '🌤️', cloud: '☁️', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
+function applyWeather(mode, temp, place) {
+    const hour = new Date().getHours();
+    const isDay = hour >= 6 && hour < 18;
+    document.body.classList.remove('wx-clear', 'wx-partly', 'wx-cloud', 'wx-fog', 'wx-rain', 'wx-storm', 'wx-day', 'wx-night');
+    document.body.classList.add(`wx-${mode}`, isDay ? 'wx-day' : 'wx-night');
+    const chip = document.getElementById('weatherChip');
+    if (chip && temp !== null && temp !== undefined) {
+        const icon = mode === 'clear' && !isDay ? '🌙' : WEATHER_ICONS[mode];
+        chip.textContent = `${icon} ${place || 'TP.HCM'} ${temp}°C · ${WEATHER_LABELS[mode]}`;
+        chip.classList.remove('hidden');
+    }
+}
+async function fetchWeatherAt(lat, lon, fallbackPlace) {
+    const [wxRes, geoRes] = await Promise.allSettled([
+        fetch(`https://wttr.in/${lat},${lon}?format=j1`),
+        fallbackPlace ? Promise.reject(new Error('skip')) :
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=vi`)
+    ]);
+    if (wxRes.status !== 'fulfilled' || !wxRes.value.ok) return;
+    const data = await wxRes.value.json();
+    const cur = data.current_condition[0];
+    const mode = weatherModeFromCode(Number(cur.weatherCode));
+    const temp = Number(cur.temp_C);
+    let place = fallbackPlace || '';
+    if (!place && geoRes.status === 'fulfilled' && geoRes.value.ok) {
+        try {
+            const geo = await geoRes.value.json();
+            const a = geo.address || {};
+            place = a.city || a.town || a.state || a.county || '';
+        } catch (e) { /* giữ trống */ }
+    }
+    if (!place) place = 'Vị trí của bạn';
+    applyWeather(mode, temp, place);
+    try { localStorage.setItem('wx_loc', JSON.stringify({ mode, temp, place, lat, lon, at: Date.now() })); } catch (e) {}
+}
+function loadWeather() {
+    const forced = new URLSearchParams(location.search).get('wx');
+    if (forced && WEATHER_LABELS[forced]) { applyWeather(forced, 28, 'TP.HCM'); return; }
+    const fallback = () => fetchWeatherAt(10.7769, 106.7009, 'TP.HCM').catch(() => {});
+    if (!navigator.geolocation) { fallback(); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+        const lat = Math.round(pos.coords.latitude * 100) / 100;
+        const lon = Math.round(pos.coords.longitude * 100) / 100;
+        try {
+            const cached = JSON.parse(localStorage.getItem('wx_loc') || 'null');
+            if (cached && Date.now() - cached.at < 30 * 60 * 1000 &&
+                Math.abs(cached.lat - lat) < 0.2 && Math.abs(cached.lon - lon) < 0.2) {
+                applyWeather(cached.mode, cached.temp, cached.place);
+                return;
+            }
+        } catch (e) { /* bỏ qua cache hỏng */ }
+        fetchWeatherAt(lat, lon, '').catch(() => {});
+    }, fallback, { timeout: 8000, maximumAge: 10 * 60 * 1000 });
+}
+loadWeather();
