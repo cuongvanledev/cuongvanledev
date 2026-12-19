@@ -1489,3 +1489,105 @@ body.theme-light .bg-cosmos { opacity: 0.35; }
     .bg-galaxy, .bg-shooting { animation: none !important; }
     .bg-shooting { display: none; }
 }
+
+/* ============================================================
+   Trang chủ Tàng Kinh Các: gọn, chuyên nghiệp, thẻ thiên phú
+   ============================================================ */
+.logo { gap: 10px; }
+.logo-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 10px; font-size: 1rem; color: #fde68a;
+    background: linear-gradient(145deg, rgba(124,58,237,0.55), rgba(45,212,191,0.3));
+    border: 1px solid rgba(167,139,250,0.55);
+    box-shadow: 0 0 16px rgba(124,58,237,0.45);
+}
+.logo-text { font-family: 'Lora', Georgia, serif; font-weight: 700; letter-spacing: 0.02em; }
+.home-hero {
+    text-align: center; padding: 44px 20px 36px; margin-bottom: 26px;
+    background:
+        radial-gradient(ellipse 70% 90% at 50% 0%, rgba(124,58,237,0.22), transparent 70%),
+        linear-gradient(180deg, rgba(30,41,59,0.65), rgba(15,23,42,0.25));
+    border-bottom: 1px solid rgba(167,139,250,0.22);
+}
+.home-eyebrow { display: block; font-size: 0.72rem; letter-spacing: 0.32em; color: #c4b5fd; margin-bottom: 14px; }
+.home-hero h1 {
+    font-family: 'Lora', Georgia, serif; font-size: clamp(2.1rem, 7vw, 3.2rem); line-height: 1.15; margin-bottom: 12px;
+    background: linear-gradient(100deg, #f8fafc, #c4b5fd 45%, #5eead4 75%, #fde68a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.home-hero p { max-width: 560px; margin: 0 auto 22px; color: var(--text-secondary); }
+.home-hero .search-box { max-width: 520px; margin: 0 auto; }
+.home-stats {
+    display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap;
+    margin-top: 20px; color: var(--text-secondary); font-size: 0.92rem;
+}
+.home-stats strong { color: #fde68a; font-size: 1.05rem; }
+.home-stats .owner-hero-btn { margin: 0; }
+.filter-section { margin-bottom: 18px; }
+.section-heading h2 { font-family: 'Lora', Georgia, serif; letter-spacing: 0.02em; }
+
+/* Thẻ thiên phú */
+.story-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.talent-card {
+    position: relative; overflow: hidden; border-radius: 18px;
+    background: linear-gradient(165deg, rgba(30,27,75,0.92), rgba(15,23,42,0.96) 55%);
+    border: 1px solid color-mix(in srgb, var(--talent) 45%, transparent);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4), inset 0 0 24px color-mix(in srgb, var(--talent) 10%, transparent);
+}
+.talent-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%);
+    transform: translateX(-130%); transition: transform 0.7s ease;
+}
+.talent-card:hover::before { transform: translateX(130%); }
+.talent-card:hover { border-color: var(--talent); box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 26px color-mix(in srgb, var(--talent) 45%, transparent); }
+.talent-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px 0;
+}
+.talent-rank {
+    font-family: 'Lora', Georgia, serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em;
+    color: #451a03; padding: 3px 12px; border-radius: 999px;
+    background: linear-gradient(120deg, #fde68a, #f59e0b);
+    box-shadow: 0 0 16px rgba(251,191,36,0.65);
+}
+.talent-rank-sss .talent-rank { background: linear-gradient(120deg, #fff7cc, #fbbf24 45%, #dc2626); color: #450a0a; animation: sys-kim-quang 2.2s ease-in-out infinite; }
+.talent-rank-b .talent-rank, .talent-rank-a .talent-rank { background: linear-gradient(120deg, #e2e8f0, #94a3b8); box-shadow: none; }
+.talent-element { color: var(--talent); font-size: 0.85rem; font-weight: 600; text-shadow: 0 0 12px color-mix(in srgb, var(--talent) 70%, transparent); }
+.talent-cover { margin: 12px 14px 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.09); }
+.talent-cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.talent-card .story-card-body { padding: 14px; }
+.talent-card .story-card-title { font-family: 'Lora', Georgia, serif; font-size: 1.02rem; line-height: 1.4; min-height: 2.8em; }
+.talent-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+.talent-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.talent-stats div { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 7px 10px; }
+.talent-stats span { display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-secondary); text-transform: uppercase; }
+.talent-stats strong { font-size: 0.95rem; }
+.talent-bar { height: 8px; border-radius: 999px; margin-top: 12px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.talent-bar span {
+    display: block; height: 100%; width: var(--w); border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--talent) 55%, #000), var(--talent), #fff7cc);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--talent) 70%, transparent);
+}
+.talent-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary); }
+.talent-foot span:last-child { color: var(--talent); font-weight: 600; }
+@media (max-width: 560px) {
+    .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .talent-card .story-card-body { padding: 11px; }
+    .talent-card .story-card-title { font-size: 0.92rem; }
+    .talent-stats { grid-template-columns: 1fr; }
+    .talent-stats div:last-child { display: none; }
+    .home-hero { padding: 34px 16px 28px; }
+}
+
+@media (max-width: 560px) {
+    .logo-icon { width: 30px; height: 30px; border-radius: 9px; }
+    .logo-text { font-size: 0.94rem; white-space: nowrap; }
+    .nav-home-link { font-size: 0.8rem; padding: 6px 6px; white-space: nowrap; }
+    .talent-foot { font-size: 0.8rem; }
+    .talent-foot span { white-space: nowrap; }
+}
+@media (max-width: 560px) {
+    #navHome { display: none; }
+    .header-inner { gap: 8px; }
+}

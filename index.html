@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Đọc Truyện & Nghe Audio - Chuyên Nghiệp</title>
-    <meta name="description" content="TruyenPro - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
+    <title>Tàng Kinh Các · Thư viện truyện cá nhân</title>
+    <meta name="description" content="Tàng Kinh Các - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261219u">
+    <link rel="stylesheet" href="./assets/style.css?v=20261219w">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,8 +23,8 @@
     <header class="site-header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <span class="logo-icon">📖</span>
-                <span class="logo-text">Truyen<span class="highlight">Pro</span></span>
+                <span class="logo-icon">✦</span>
+                <span class="logo-text">Tàng Kinh Các</span>
             </a>
             
             <nav class="nav-links">
@@ -40,15 +40,20 @@
 
     <!-- VIEW 1: TRANG CHỦ TRUYỆN CHỮ -->
     <section id="viewHome" class="view-section">
-        <div class="hero-banner">
+        <div class="hero-banner home-hero">
             <div class="hero-content">
-                <h1>Thế Giới Truyện Chữ Đỉnh Cao</h1>
-                <p>Khám phá kho tàng truyện chữ cập nhật liên tục.</p>
+                <span class="home-eyebrow">✦ THIÊN ĐẠO HỆ THỐNG · THƯ VIỆN CÁ NHÂN</span>
+                <h1>Tàng Kinh Các</h1>
+                <p>Nơi lưu giữ các bộ truyện đang tu luyện. Mỗi bộ là một thẻ thiên phú, càng nhiều chương càng cao hạng.</p>
                 <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm kiếm tên truyện, tác giả...">
+                    <span class="search-icon">⌕</span>
+                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm tên truyện, tác giả...">
                 </div>
-                <a href="#owner" class="owner-hero-btn">✦ Xem bảng hệ thống của ký chủ</a>
+                <div class="home-stats">
+                    <span><strong id="homeStatStories">–</strong> bộ truyện</span>
+                    <span><strong id="homeStatChapters">–</strong> chương</span>
+                    <a href="#owner" class="owner-hero-btn">✦ Bảng ký chủ</a>
+                </div>
             </div>
         </div>
 
@@ -63,7 +68,7 @@
             </div>
 
             <div class="section-heading">
-                <h2>✨ Danh Sách Truyện Chữ</h2>
+                <h2>◈ Thẻ Thiên Phú</h2>
                 <div class="catalog-controls">
                     <label class="sr-only" for="storySort">Sắp xếp truyện</label>
                     <select id="storySort" class="sort-select">
@@ -359,10 +364,10 @@
     <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
-            <p>© <span id="year"></span> <strong>TruyenPro</strong>. Nền tảng đọc truyện chữ & nghe audio độc lập.</p>
+            <p>© <span id="year"></span> <strong>Tàng Kinh Các</strong>. Nền tảng đọc truyện chữ & nghe audio độc lập.</p>
         </div>
     </footer>
 
-    <script src="./assets/app.js?v=20261219u"></script>
+    <script src="./assets/app.js?v=20261219w"></script>
 </body>
 </html>

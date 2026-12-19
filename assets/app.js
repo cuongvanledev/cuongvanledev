@@ -44,7 +44,7 @@ const OWNER_PROFILE = {
         ['💻', 'Laptop Ubuntu', 'Pháp bảo chủ tu, chạy pipeline và tool'],
         ['📱', 'iPhone 14 Pro', 'Máy đọc / nghe truyện hằng ngày'],
         ['⌚', 'Huawei Watch GT6', 'Đang nghiên cứu app chỉ đường tự làm'],
-        ['📖', 'TruyenPro', 'Web đọc truyện cá nhân, 1.200+ chương']
+        ['📖', 'Tàng Kinh Các', 'Web đọc truyện cá nhân, 1.200+ chương']
     ],
     quests: [
         ['Lộ trình 6 tháng Fullstack + AI ứng dụng', 35],
@@ -53,7 +53,7 @@ const OWNER_PROFILE = {
         ['App chỉ đường tự làm cho Watch GT6', 20]
     ],
     achievements: [
-        '🏆 Dựng TruyenPro từ con số 0',
+        '🏆 Dựng Tàng Kinh Các từ con số 0',
         '⚔️ Giải mã giao thức khoá chống trộm xe',
         '🎧 Audio Studio gen truyện song song nhiều luồng',
         '🛠️ Hồi sinh máy bơm, quạt, motor đủ loại',
@@ -199,7 +199,7 @@ function renderOwnerProfile() {
                 </section>
             </div>
         </div>
-        <p class="sys-foot">TruyenPro · Web đọc truyện cá nhân của ${o.name} · Chỉ số mang tính minh họa phong cách hệ thống</p>
+        <p class="sys-foot">Tàng Kinh Các · Web đọc truyện cá nhân của ${o.name} · Chỉ số mang tính minh họa phong cách hệ thống</p>
     </div>`;
     el.dataset.rendered = '1';
     el.querySelectorAll('.sys-tab').forEach(tab => {
@@ -380,21 +380,21 @@ function handleRouting() {
     if (parts[0] === 'home' || parts[0] === '') {
         viewHome.classList.remove('hidden');
         document.getElementById('navHome').classList.add('active');
-        document.title = "Đọc Truyện Chữ Online - TruyenPro";
+        document.title = "Tàng Kinh Các · Thư viện truyện cá nhân";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'owner') {
         renderOwnerProfile();
         viewOwner.classList.remove('hidden');
         document.getElementById('navOwner').classList.add('active');
-        document.title = "Hồ sơ ký chủ - TruyenPro";
+        document.title = "Hồ sơ ký chủ - Tàng Kinh Các";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'audio-home') {
         viewAudioHome.classList.remove('hidden');
         document.getElementById('navAudioHome').classList.add('active');
         renderContinueAudio();
-        document.title = "Kho Audio .MP3 - TruyenPro";
+        document.title = "Kho Audio .MP3 - Tàng Kinh Các";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'story' && parts[1]) {
@@ -453,6 +453,10 @@ async function loadStories() {
         });
         audioStoriesData = allData.filter(s => s.audioFiles && s.audioFiles.length > 0);
 
+        const statStories = document.getElementById('homeStatStories');
+        const statChapters = document.getElementById('homeStatChapters');
+        if (statStories) statStories.textContent = storiesData.length;
+        if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
         renderStoryGrid(getFilteredStories());
         renderAudioGrid(audioStoriesData);
@@ -475,25 +479,39 @@ function renderStoryGrid(stories) {
         return;
     }
 
+    const elements = [['Kim','⚔','#fbbf24'],['Mộc','❀','#4ade80'],['Thủy','≋','#38bdf8'],['Hỏa','♨','#fb7185'],['Thổ','⬢','#d97706'],['Phong','༄','#5eead4'],['Lôi','ϟ','#c4b5fd']];
     stories.forEach(story => {
         const card = document.createElement('a');
-        card.className = 'story-card';
-        card.href = `#story/${encodeURIComponent(story.id)}`;
-
-        const genresTags = Array.isArray(story.genres) ? story.genres.filter(g => g !== 'Khác').slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
         const totalChaps = story.chapters ? story.chapters.length : 0;
+        const rank = totalChaps >= 1000 ? 'SSS' : totalChaps >= 500 ? 'SS' : totalChaps >= 400 ? 'S' : totalChaps >= 250 ? 'A' : 'B';
+        let hash = 0;
+        const title = String(story.title || story.id || '');
+        for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+        const [elName, elIcon, elColor] = elements[hash % elements.length];
+        const talent = Math.min(100, Math.round(totalChaps / 12));
+        card.className = `story-card talent-card talent-rank-${rank.toLowerCase()}`;
+        card.href = `#story/${encodeURIComponent(story.id)}`;
+        card.style.setProperty('--talent', elColor);
+        const genresTags = Array.isArray(story.genres) ? story.genres.filter(g => g !== 'Khác').slice(0, 2).map(g => `<span class="tag">${g}</span>`).join('') : '';
         const cover = getCoverUrl(story);
-
         card.innerHTML = `
-            <img src="${cover}" alt="Bìa truyện ${story.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
+            <div class="talent-top">
+                <span class="talent-rank">${rank}</span>
+                <span class="talent-element">${elIcon} ${elName} hệ</span>
+            </div>
+            <div class="talent-cover">
+                <img src="${cover}" alt="Bìa truyện ${story.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
+            </div>
             <div class="story-card-body">
-                <div style="margin-bottom: 4px;">${genresTags}</div>
                 <div class="story-card-title">${story.title}</div>
                 ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}
-                <div class="story-card-meta">
-                    <span>${totalChaps} chương</span>
-                    <span>${story.status || 'Đang cập nhật'}</span>
+                ${genresTags ? `<div class="talent-tags">${genresTags}</div>` : ''}
+                <div class="talent-stats">
+                    <div><span>Số chương</span><strong>${totalChaps.toLocaleString('vi-VN')}</strong></div>
+                    <div><span>Trạng thái</span><strong>${story.status || 'Đang ra'}</strong></div>
                 </div>
+                <div class="talent-bar" aria-hidden="true"><span style="--w:${talent}%"></span></div>
+                <div class="talent-foot"><span>Thiên phú ${talent}</span><span>Khai mở →</span></div>
             </div>
         `;
         storyGrid.appendChild(card);
@@ -585,14 +603,23 @@ function getFilteredStories() {
 function getCoverUrl(story) {
     const cover = story.cover || '';
     if (cover && !cover.includes('picsum.photos')) return cover;
-    const title = String(story.title || story.id || 'TruyenPro');
+    const title = String(story.title || story.id || 'Tàng Kinh Các');
     let hash = 0;
     for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
     const hues = [222, 262, 174, 16, 336, 199, 84, 280];
     const hue = hues[hash % hues.length];
-    const shortTitle = title.length > 42 ? title.slice(0, 42) + '…' : title;
-    const escaped = shortTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},55%,28%)'/><stop offset='1' stop-color='hsl(${(hue + 40) % 360},60%,14%)'/></linearGradient></defs><rect width='400' height='600' fill='url(#g)'/><text x='200' y='280' fill='#f8fafc' font-family='sans-serif' font-size='30' font-weight='700' text-anchor='middle'><tspan x='200' dy='0'>${escaped}</tspan></text><text x='200' y='540' fill='rgba(248,250,252,0.75)' font-family='sans-serif' font-size='18' text-anchor='middle'>TruyenPro</text></svg>`;
+    const words = title.split(' ');
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+        if ((line + ' ' + w).trim().length > 17 && line) { lines.push(line.trim()); line = w; }
+        else line += ' ' + w;
+        if (lines.length === 3) break;
+    }
+    if (line.trim() && lines.length < 4) lines.push(line.trim());
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const tspans = lines.map((l, i) => `<tspan x='200' dy='${i === 0 ? 0 : 42}'>${esc(l)}</tspan>`).join('');
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},55%,28%)'/><stop offset='1' stop-color='hsl(${(hue + 40) % 360},60%,14%)'/></linearGradient></defs><rect width='400' height='600' fill='url(#g)'/><text x='200' y='${300 - lines.length * 21}' fill='#f8fafc' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle'>${tspans}</text><text x='200' y='540' fill='rgba(248,250,252,0.75)' font-family='Georgia,serif' font-size='19' text-anchor='middle'>Tàng Kinh Các</text></svg>`;
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 
