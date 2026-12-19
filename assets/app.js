@@ -834,8 +834,9 @@ function showStoryDetail(storyId) {
             } catch (error) { console.error('Không thể chia sẻ:', error); }
         };
     }
-    renderChapterGroups(totalChapters);
-    renderChapterListForGroup(1);
+    const startGroup = savedIndex >= 0 ? Math.floor(savedIndex / 100) + 1 : 1;
+    renderChapterGroups(totalChapters, startGroup);
+    renderChapterListForGroup(startGroup);
     updateReadingModeChoices();
     document.querySelectorAll('.reading-mode-btn').forEach(button => {
         button.onclick = () => {
@@ -873,6 +874,57 @@ function showStoryDetail(storyId) {
         if (currentReaderMode === 'group' && targetPage !== 1) {
             const groupButton = document.querySelectorAll('.group-tab-btn')[targetPage - 1];
             if (groupButton) window.switchChapterGroup(targetPage);
+        }
+    };
+}
+
+function getStoredReaderMode(storyId) {
+    try {
+        return localStorage.getItem(`reader_mode_${storyId}`) === 'single' ? 'single' : 'group';
+    } catch (error) {
+        console.error('Không thể đọc chế độ đọc đã lưu:', error);
+        return 'group';
+    }
+}
+
+function getReaderRoute(storyId, chapterFile, mode) {
+    const encodedStoryId = encodeURIComponent(storyId);
+    const story = storiesData.find(s => s.id === storyId) || currentStory;
+    const idx = story && Array.isArray(story.chapters) ? story.chapters.indexOf(chapterFile) : -1;
+    const chapterRef = idx >= 0 ? String(getFirstChapNum(story) + idx) : encodeURIComponent(chapterFile);
+    return mode === 'single'
+        ? `#read/${encodedStoryId}/chapter/${chapterRef}`
+        : `#read/${encodedStoryId}/${chapterRef}`;
+}
+
+function updateReadingModeChoices() {
+    document.querySelectorAll('.reading-mode-btn').forEach(button => {
+        const active = button.dataset.readingMode === currentReaderMode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+}
+
+function renderChapterGroups(totalChapters, activePage = 1) {
+    const groupContainer = document.getElementById('chapterGroupContainer');
+    groupContainer.classList.remove('hidden');
+    const GROUP_SIZE = 100;
+    if (totalChapters <= GROUP_SIZE) {
+        groupContainer.innerHTML = '';
+        return;
+    }
+    const totalPages = Math.ceil(totalChapters / GROUP_SIZE);
+    const firstChapNum = getFirstChapNum(currentStory);
+    let html = '';
+    for (let p = 1; p <= totalPages; p++) {
+        const startNum = (p - 1) * GROUP_SIZE + firstChapNum;
+        const endNum = Math.min(p * GROUP_SIZE, totalChapters) + firstChapNum - 1;
+        html += `<button class="group-tab-btn ${p === activePage ? 'active' : ''}" type="button" aria-pressed="${p === activePage}" onclick="switchChapterGroup(${p})">${startNum}-${endNum}</button>`;
+    }
+    groupContainer.innerHTML = html;
+}
+
+window.switchChapterGroup(targetPage);
         }
     };
 }
@@ -943,8 +995,8 @@ function renderChapterListForGroup(pageNum) {
     }
 
     const firstChapNum = getFirstChapNum(currentStory);
-    const startIndex = (pageNum - 1) * CHAPTERS_PER_PAGE;
-    const endIndex = Math.min(startIndex + CHAPTERS_PER_PAGE, totalChapters);
+    const startIndex = (pageNum - 1) * 100;
+    const endIndex = Math.min(startIndex + 100, totalChapters);
     const pageFiles = currentStory.chapters.slice(startIndex, endIndex);
 
     let listHTML = '';

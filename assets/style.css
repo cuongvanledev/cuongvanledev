@@ -1677,3 +1677,9 @@ body.theme-soft .story-card, body.theme-soft .continue-section, body.theme-soft 
     border: 1px solid var(--border-color) !important;
 }
 #softThemeBtn[aria-pressed="true"] { outline: 2px solid var(--accent); }
+
+/* Compact chapter list */
+.chapter-group-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+.group-tab-btn { padding:6px 10px; font-size:0.85rem; }
+.chapter-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:6px; }
+.chapter-item { margin:0; }
