@@ -924,59 +924,6 @@ function renderChapterGroups(totalChapters, activePage = 1) {
     groupContainer.innerHTML = html;
 }
 
-window.switchChapterGroup(targetPage);
-        }
-    };
-}
-
-function getStoredReaderMode(storyId) {
-    try {
-        return localStorage.getItem(`reader_mode_${storyId}`) === 'single' ? 'single' : 'group';
-    } catch (error) {
-        console.error('Không thể đọc chế độ đọc đã lưu:', error);
-        return 'group';
-    }
-}
-
-function getReaderRoute(storyId, chapterFile, mode) {
-    const encodedStoryId = encodeURIComponent(storyId);
-    const story = storiesData.find(s => s.id === storyId) || currentStory;
-    const idx = story && Array.isArray(story.chapters) ? story.chapters.indexOf(chapterFile) : -1;
-    const chapterRef = idx >= 0 ? String(getFirstChapNum(story) + idx) : encodeURIComponent(chapterFile);
-    return mode === 'single'
-        ? `#read/${encodedStoryId}/chapter/${chapterRef}`
-        : `#read/${encodedStoryId}/${chapterRef}`;
-}
-
-function updateReadingModeChoices() {
-    document.querySelectorAll('.reading-mode-btn').forEach(button => {
-        const active = button.dataset.readingMode === currentReaderMode;
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', String(active));
-    });
-}
-
-function renderChapterGroups(totalChapters) {
-    const groupContainer = document.getElementById('chapterGroupContainer');
-    groupContainer.classList.remove('hidden');
-    if (totalChapters <= CHAPTERS_PER_PAGE) {
-        groupContainer.innerHTML = '';
-        return;
-    }
-
-    const totalPages = Math.ceil(totalChapters / CHAPTERS_PER_PAGE);
-    const firstChapNum = getFirstChapNum(currentStory);
-    let html = '';
-
-    for (let p = 1; p <= totalPages; p++) {
-        const startNum = (p - 1) * CHAPTERS_PER_PAGE + firstChapNum;
-        const endNum = Math.min(p * CHAPTERS_PER_PAGE, totalChapters) + firstChapNum - 1;
-        const label = startNum === endNum ? `Chương ${startNum}` : `${startNum}-${endNum}`;
-        html += `<button class="group-tab-btn ${p === 1 ? 'active' : ''}" type="button" aria-pressed="${p === 1}" onclick="switchChapterGroup(${p})">${label}</button>`;
-    }
-    groupContainer.innerHTML = html;
-}
-
 window.switchChapterGroup = function(pageNum) {
     document.querySelectorAll('.group-tab-btn').forEach((btn, idx) => {
         const active = idx + 1 === pageNum;
