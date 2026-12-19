@@ -1697,3 +1697,16 @@ body.theme-soft::before, body.theme-soft::after {
 
 /* Reader: fully hide animated background layers */
 body.reading-mode::before, body.reading-mode::after { display: none !important; }
+
+/* Bottom chapter navigation at end of reading page */
+#viewReader .bottom-pagination {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; margin: 36px auto 56px; max-width: 760px; padding: 0 4px;
+}
+#viewReader .bottom-pagination .btn-page {
+    flex: 1; min-height: 52px; border-radius: 14px;
+    font-size: 16px; font-weight: 600;
+}
+#viewReader .bottom-pagination .page-info-text {
+    flex: 0 0 auto; font-size: 13px; opacity: 0.75; white-space: nowrap;
+}
