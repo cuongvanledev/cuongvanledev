@@ -1710,3 +1710,21 @@ body.reading-mode::before, body.reading-mode::after { display: none !important; 
 #viewReader .bottom-pagination .page-info-text {
     flex: 0 0 auto; font-size: 13px; opacity: 0.75; white-space: nowrap;
 }
+
+/* Fix duplicate chapter header + refined bottom navigation */
+#viewReader .reader-header-info { display: none !important; }
+#viewReader .bottom-pagination {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    max-width: 640px; margin: 40px auto 64px; padding: 0 2px;
+}
+#viewReader .bottom-pagination .page-info-text {
+    grid-column: 1 / -1; text-align: center; font-size: 13px;
+    letter-spacing: 0.04em; opacity: 0.65; order: -1;
+}
+#viewReader .bottom-pagination .btn-page {
+    min-height: 54px; border-radius: 999px; white-space: nowrap;
+    font-size: 15px; font-weight: 600; padding: 0 10px;
+}
+#viewReader .bottom-pagination #nextButtonBottom {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+}
