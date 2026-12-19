@@ -1683,3 +1683,7 @@ body.theme-soft .story-card, body.theme-soft .continue-section, body.theme-soft 
 .group-tab-btn { padding:6px 10px; font-size:0.85rem; }
 .chapter-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:6px; }
 .chapter-item { margin:0; }
+
+/* Compact chapter groups: one horizontal scroll row */
+.chapter-group-tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; padding-bottom:6px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+.group-tab-btn { flex:0 0 auto; white-space:nowrap; }
