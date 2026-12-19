@@ -1518,9 +1518,9 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                 const chapName = titleMatch ? titleMatch[2].trim() : chapTitle;
                 let contentHTML = '';
                 if (Array.isArray(data.content)) {
-                    contentHTML = data.content.map(p => `<p>${p}</p>`).join('');
+                    contentHTML = data.content.map(p => `<p>${String(p).replace(/\n/g, '<br>')}</p>`).join('');
                 } else if (data.content) {
-                    contentHTML = `<p>${data.content}</p>`;
+                    contentHTML = `<p>${String(data.content).replace(/\n/g, '<br>')}</p>`;
                 }
 
                 chapterBlock.innerHTML = `
