@@ -5,7 +5,8 @@ let audioStoriesData = [];
 let currentStory = null;
 let currentAudioStory = null;
 let currentPageIndex = 1;
-let currentReaderFontSize = 19;
+let currentReaderFontSize = 20;
+let currentReaderLineHeight = 1.8;
 let currentFontFamilyMode = 0;
 let currentReaderMode = 'group';
 let currentChapterIndex = 0;
@@ -24,6 +25,12 @@ let autoNextEnabled = true;
 let isFetchingNextPage = false;
 let progressSaveTimer = null;
 let autoNextBlockedUntil = 0;
+let readerChromeVisible = false;
+let readerChromeTimer = null;
+let readerToastTimer = null;
+let readerProgressDragging = false;
+let currentChapterFile = null;
+let currentChapterTitle = '';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const viewHome = document.getElementById('viewHome');
@@ -108,6 +115,11 @@ function handleRouting() {
     if (!viewReader.classList.contains('hidden')) {
         if (progressSaveTimer) clearTimeout(progressSaveTimer);
         saveReadingProgress();
+    }
+    if (parts[0] !== 'read') {
+        closeReaderSheets();
+        toggleReaderMenu(false);
+        setReaderChromeVisible(false);
     }
     viewHome.classList.add('hidden');
     viewAudioHome.classList.add('hidden');
@@ -438,6 +450,7 @@ function restorePreferences() {
     const savedSettings = getReadingSettings();
     currentReaderFontSize = savedSettings.fontSize;
     currentFontFamilyMode = savedSettings.fontFamilyMode;
+    currentReaderLineHeight = savedSettings.lineHeight;
     document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
     document.body.classList.add(`reader-theme-${savedSettings.readerTheme}`);
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
@@ -447,20 +460,25 @@ function restorePreferences() {
     });
     document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.documentElement.style.setProperty('--font-family-reader', fontFamilies[currentFontFamilyMode]);
+    document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
-    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 26;
+    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;
     updateReaderFontChoice();
+    updateReaderLineChoice();
+    updateDayNightButton();
 }
 
 function getReadingSettings() {
-    const defaults = { fontSize: 19, fontFamilyMode: 0, readerTheme: 'dark' };
+    const defaults = { fontSize: 20, fontFamilyMode: 0, readerTheme: 'dark', lineHeight: 1.8 };
     try {
         const value = JSON.parse(localStorage.getItem('reader_settings') || '{}');
         return {
-            fontSize: Number.isInteger(value.fontSize) && value.fontSize >= 14 && value.fontSize <= 26 ? value.fontSize : defaults.fontSize,
+            fontSize: Number.isInteger(value.fontSize) && value.fontSize >= 14 && value.fontSize <= 28 ? value.fontSize : defaults.fontSize,
             fontFamilyMode: Number.isInteger(value.fontFamilyMode) && value.fontFamilyMode >= 0 && value.fontFamilyMode < fontFamilies.length ? value.fontFamilyMode : defaults.fontFamilyMode,
-            readerTheme: ['dark', 'gray', 'sepia', 'light'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme
+            readerTheme: ['dark', 'gray', 'sepia', 'light'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme,
+            lineHeight: [1.6, 1.8, 2].includes(value.lineHeight) ? value.lineHeight : defaults.lineHeight
         };
     } catch (error) {
         console.error('Không thể đọc cài đặt đọc đã lưu:', error);
@@ -473,7 +491,8 @@ function saveReadingSettings() {
     setStoredJson('reader_settings', {
         fontSize: currentReaderFontSize,
         fontFamilyMode: currentFontFamilyMode,
-        readerTheme: activeTheme
+        readerTheme: activeTheme,
+        lineHeight: currentReaderLineHeight
     });
 }
 
@@ -661,7 +680,11 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
     currentStory = storiesData.find(s => s.id === storyId);
     if (!currentStory || !currentStory.chapters) return;
     currentReaderMode = readerMode;
-    setReaderBottomControlsVisible(true);
+    readerTopTitle.textContent = currentStory.title;
+    document.getElementById('readerChapterLabel').textContent = 'Đang tải chương...';
+    closeReaderSheets();
+    toggleReaderMenu(false);
+    setReaderChromeVisible(true, true);
     const targetIndex = targetChapFile ? currentStory.chapters.indexOf(targetChapFile) : -1;
     currentChapterIndex = targetIndex >= 0 ? targetIndex : (pageNum - 1) * CHAPTERS_PER_PAGE;
     window.scrollTo(0, 0);
@@ -678,46 +701,419 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
 
     await fetchPageContent(storyId, pageNum, targetChapFile, false, resumeProgress, currentReaderMode === 'single');
     autoNextBlockedUntil = Date.now() + 1000;
-    setReaderBottomControlsVisible(true);
+    setReaderChromeVisible(true, true);
+    updateReaderModeOptions();
     updateChapterSelect();
     updatePaginationButtons();
     updateReaderChapterTitle();
 }
 
 function setupReaderToolbar() {
-    const controls = document.getElementById('readerMiniToolbar');
-    const toggle = document.getElementById('readerControlsToggle');
-    const panel = document.getElementById('readerControlsPanel');
-
-    toggle.addEventListener('click', () => setReaderControlsOpen(panel.hidden));
-    document.getElementById('readerControlsClose').addEventListener('click', () => setReaderControlsOpen(false));
     document.getElementById('miniPrevChapter').addEventListener('click', () => navigateReader(-1));
     document.getElementById('miniNextChapter').addEventListener('click', () => navigateReader(1));
-    document.querySelector('.reader-container').addEventListener('pointerdown', () => setReaderBottomControlsVisible(true));
+    document.getElementById('btnReaderSettings').addEventListener('click', () => setReaderControlsOpen(true));
+    document.getElementById('readerControlsClose').addEventListener('click', () => setReaderControlsOpen(false));
+    document.getElementById('btnReaderToc').addEventListener('click', openReaderToc);
+    document.getElementById('readerTocClose').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('btnReaderComments').addEventListener('click', openReaderComments);
+    document.getElementById('readerCommentClose').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('readerSheetBackdrop').addEventListener('click', () => closeReaderSheets());
+    document.getElementById('btnReaderDayNight').addEventListener('click', toggleReaderDayNight);
+    document.getElementById('btnBookmarkChapter').addEventListener('click', toggleChapterBookmark);
+    document.getElementById('btnDownloadChapter').addEventListener('click', downloadCurrentChapters);
+    document.getElementById('btnReaderMenu').addEventListener('click', event => {
+        event.stopPropagation();
+        toggleReaderMenu();
+    });
+    document.getElementById('menuShareChapter').addEventListener('click', shareCurrentChapter);
+    document.getElementById('menuToggleMode').addEventListener('click', () => {
+        toggleReaderMenu(false);
+        switchReaderMode(currentReaderMode === 'single' ? 'group' : 'single');
+    });
+    document.getElementById('menuGoHome').addEventListener('click', () => {
+        toggleReaderMenu(false);
+        window.location.hash = 'home';
+    });
+    document.getElementById('readerTocJumpForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = document.getElementById('readerTocJumpInput');
+        const chapterNumber = Number(input.value);
+        if (!currentStory || !Number.isInteger(chapterNumber)) return;
+        const idx = chapterNumber - getFirstChapNum(currentStory);
+        if (idx < 0 || idx >= currentStory.chapters.length) {
+            showReaderToast(`Chỉ có chương ${getFirstChapNum(currentStory)} đến ${getFirstChapNum(currentStory) + currentStory.chapters.length - 1}`);
+            return;
+        }
+        goToChapterIndex(idx);
+    });
+    document.getElementById('readerCommentForm').addEventListener('submit', event => {
+        event.preventDefault();
+        saveReaderComment();
+    });
+
+    const progress = document.getElementById('readerProgress');
+    progress.addEventListener('pointerdown', () => { readerProgressDragging = true; });
+    progress.addEventListener('input', () => {
+        const ratio = Number(progress.value) / 1000;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, ratio * maxScroll);
+        updateReaderProgressUI(ratio);
+    });
+    progress.addEventListener('change', () => { readerProgressDragging = false; updateReaderProgressUI(); });
+    progress.addEventListener('pointerup', () => { readerProgressDragging = false; });
+
+    // Chạm vào trang: hiện/ẩn thanh trên + thẻ điều khiển dưới (giống app đọc truyện)
+    const container = document.getElementById('readerContainer');
+    let tapStart = null;
+    container.addEventListener('pointerdown', event => {
+        tapStart = { x: event.clientX, y: event.clientY, time: Date.now() };
+    });
+    container.addEventListener('pointerup', event => {
+        if (!tapStart) return;
+        const moved = Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y);
+        const held = Date.now() - tapStart.time;
+        tapStart = null;
+        if (moved > 12 || held > 450) return;
+        if (event.target.closest('a, button, input, select, textarea')) return;
+        const selection = window.getSelection && window.getSelection().toString();
+        if (selection) return;
+        if (anyReaderSheetOpen()) { closeReaderSheets(); return; }
+        setReaderChromeVisible(!readerChromeVisible);
+    });
+
     document.addEventListener('click', event => {
-        if (!panel.hidden && !controls.contains(event.target)) setReaderControlsOpen(false);
+        const menu = document.getElementById('readerMenu');
+        if (!menu.hidden && !event.target.closest('#readerMenu, #btnReaderMenu')) toggleReaderMenu(false);
     });
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !panel.hidden) {
-            setReaderControlsOpen(false);
-            toggle.focus();
-        }
+        if (event.key !== 'Escape' || viewReader.classList.contains('hidden')) return;
+        if (anyReaderSheetOpen()) closeReaderSheets();
+        else if (!document.getElementById('readerMenu').hidden) toggleReaderMenu(false);
+        else setReaderChromeVisible(false);
     });
+    updateReaderClock();
+    setInterval(updateReaderClock, 30000);
 }
 
+function setReaderChromeVisible(isVisible, autoHide = false) {
+    readerChromeVisible = isVisible;
+    viewReader.classList.toggle('chrome-visible', isVisible);
+    if (readerChromeTimer) { clearTimeout(readerChromeTimer); readerChromeTimer = null; }
+    if (isVisible && autoHide) {
+        readerChromeTimer = setTimeout(() => {
+            if (!anyReaderSheetOpen() && document.getElementById('readerMenu').hidden) {
+                setReaderChromeVisible(false);
+            }
+        }, 3200);
+    }
+    if (isVisible) updateReaderProgressUI();
+}
+
+// Tên cũ giữ lại cho các chỗ gọi sẵn có
 function setReaderBottomControlsVisible(isVisible) {
-    const controls = document.querySelector('.reader-bottom-controls');
-    controls.classList.toggle('reader-bottom-controls-hidden', !isVisible);
-    controls.setAttribute('aria-hidden', String(!isVisible));
-    controls.inert = !isVisible;
+    setReaderChromeVisible(isVisible);
+}
+
+function anyReaderSheetOpen() {
+    return ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet']
+        .some(id => !document.getElementById(id).hidden);
+}
+
+function openReaderSheet(id) {
+    ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet'].forEach(sheetId => {
+        document.getElementById(sheetId).hidden = sheetId !== id;
+    });
+    document.getElementById('readerSheetBackdrop').hidden = false;
+    toggleReaderMenu(false);
+    setReaderChromeVisible(true);
+}
+
+function closeReaderSheets() {
+    ['readerControlsPanel', 'readerTocSheet', 'readerCommentSheet'].forEach(sheetId => {
+        document.getElementById(sheetId).hidden = true;
+    });
+    document.getElementById('readerSheetBackdrop').hidden = true;
+    document.getElementById('btnReaderSettings').setAttribute('aria-expanded', 'false');
 }
 
 function setReaderControlsOpen(isOpen) {
-    const panel = document.getElementById('readerControlsPanel');
-    const toggle = document.getElementById('readerControlsToggle');
-    panel.hidden = !isOpen;
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    if (isOpen) setReaderBottomControlsVisible(true);
+    if (isOpen) {
+        updateReaderModeOptions();
+        openReaderSheet('readerControlsPanel');
+        document.getElementById('btnReaderSettings').setAttribute('aria-expanded', 'true');
+    } else {
+        closeReaderSheets();
+    }
+}
+
+function toggleReaderMenu(force) {
+    const menu = document.getElementById('readerMenu');
+    const open = typeof force === 'boolean' ? force : menu.hidden;
+    menu.hidden = !open;
+    document.getElementById('btnReaderMenu').setAttribute('aria-expanded', String(open));
+    if (open) {
+        document.getElementById('menuToggleMode').textContent =
+            currentReaderMode === 'single' ? 'Đọc theo nhóm 10 chương' : 'Đọc từng chương';
+    }
+}
+
+function showReaderToast(message) {
+    const toast = document.getElementById('readerToast');
+    toast.textContent = message;
+    toast.hidden = false;
+    if (readerToastTimer) clearTimeout(readerToastTimer);
+    readerToastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+}
+
+function updateReaderClock() {
+    const el = document.getElementById('readerClock');
+    if (!el) return;
+    const now = new Date();
+    el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function getReaderScrollRatio() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return 0;
+    return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+}
+
+function updateReaderProgressUI(ratio) {
+    const value = typeof ratio === 'number' ? ratio : getReaderScrollRatio();
+    const percent = Math.round(value * 100);
+    if (!readerProgressDragging) {
+        document.getElementById('readerProgress').value = Math.round(value * 1000);
+    }
+    document.getElementById('readerProgressText').textContent = `${percent}%`;
+    document.getElementById('readerPercent').textContent = `${percent}%`;
+}
+
+function getActiveChapterBlock() {
+    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
+    if (!blocks.length) return null;
+    return blocks.find(block => block.getBoundingClientRect().bottom > window.innerHeight * 0.3) || blocks[blocks.length - 1];
+}
+
+function getBookmarkedChapters() {
+    if (!currentStory) return [];
+    try {
+        const value = JSON.parse(localStorage.getItem(`bookmarks_${currentStory.id}`) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function updateBookmarkButton() {
+    const btn = document.getElementById('btnBookmarkChapter');
+    const marked = !!currentChapterFile && getBookmarkedChapters().includes(currentChapterFile);
+    btn.classList.toggle('bookmarked', marked);
+    btn.setAttribute('aria-pressed', String(marked));
+    btn.title = marked ? 'Bỏ đánh dấu chương' : 'Đánh dấu chương';
+}
+
+function toggleChapterBookmark() {
+    if (!currentStory || !currentChapterFile) return;
+    const bookmarks = getBookmarkedChapters();
+    const idx = bookmarks.indexOf(currentChapterFile);
+    if (idx >= 0) bookmarks.splice(idx, 1);
+    else bookmarks.push(currentChapterFile);
+    setStoredJson(`bookmarks_${currentStory.id}`, bookmarks);
+    updateBookmarkButton();
+    showReaderToast(idx >= 0 ? 'Đã bỏ đánh dấu chương này' : 'Đã đánh dấu chương này 🔖');
+}
+
+function downloadCurrentChapters() {
+    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
+    if (!currentStory || !blocks.length) return;
+    const parts = [currentStory.title, ''];
+    blocks.forEach(block => {
+        const heading = block.querySelector('.chapter-kicker-top');
+        if (heading) parts.push(heading.textContent.trim(), '');
+        block.querySelectorAll('.chapter-body p').forEach(p => parts.push(p.textContent.trim(), ''));
+    });
+    const blob = new Blob([parts.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const chapterRef = currentChapterTitle.replace(/[\\/:*?"<>|]/g, '').trim() || 'chuong';
+    link.href = url;
+    link.download = `${currentStory.title} - ${chapterRef}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showReaderToast('Đã tải chương đang đọc (.txt)');
+}
+
+async function shareCurrentChapter() {
+    toggleReaderMenu(false);
+    const url = window.location.href;
+    const title = currentStory ? `${currentStory.title} - ${currentChapterTitle}` : document.title;
+    try {
+        if (navigator.share) await navigator.share({ title, url });
+        else {
+            await navigator.clipboard.writeText(url);
+            showReaderToast('Đã sao chép liên kết chương');
+        }
+    } catch (error) {
+        if (error && error.name !== 'AbortError') showReaderToast('Không chia sẻ được lúc này');
+    }
+}
+
+function switchReaderMode(mode) {
+    if (!currentStory || mode === currentReaderMode) { updateReaderModeOptions(); return; }
+    try { localStorage.setItem(`reader_mode_${currentStory.id}`, mode); } catch (error) {}
+    const chapterFile = currentChapterFile || currentStory.chapters[currentChapterIndex];
+    closeReaderSheets();
+    window.location.hash = getReaderRoute(currentStory.id, chapterFile, mode).slice(1);
+}
+
+function updateReaderModeOptions() {
+    document.querySelectorAll('.reader-mode-option').forEach(button => {
+        const active = button.dataset.readerMode === currentReaderMode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+}
+
+function updateDayNightButton() {
+    const isLight = document.body.classList.contains('reader-theme-light');
+    document.getElementById('dayNightLabel').textContent = isLight ? 'Ban đêm' : 'Ban ngày';
+}
+
+function applyReaderTheme(theme) {
+    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
+    document.body.classList.add(`reader-theme-${theme}`);
+    document.querySelectorAll('.r-theme-btn').forEach(btn => {
+        const active = btn.dataset.rtheme === theme;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+    updateDayNightButton();
+    saveReadingSettings();
+}
+
+function toggleReaderDayNight() {
+    const isLight = document.body.classList.contains('reader-theme-light');
+    applyReaderTheme(isLight ? 'dark' : 'light');
+    showReaderToast(isLight ? 'Đã chuyển nền ban đêm' : 'Đã chuyển nền ban ngày');
+}
+
+function goToChapterIndex(idx) {
+    if (!currentStory || idx < 0 || idx >= currentStory.chapters.length) return;
+    closeReaderSheets();
+    setReaderChromeVisible(false);
+    const chapterFile = currentStory.chapters[idx];
+    const targetHash = getReaderRoute(currentStory.id, chapterFile, currentReaderMode).slice(1);
+    if (window.location.hash.replace('#', '') === targetHash) {
+        const block = chaptersContainer.querySelector(`[data-chapter-file="${CSS.escape(chapterFile)}"]`);
+        if (block) block.scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    window.location.hash = targetHash;
+}
+
+function openReaderToc() {
+    if (!currentStory) return;
+    const firstChapNum = getFirstChapNum(currentStory);
+    const bookmarks = getBookmarkedChapters();
+    document.getElementById('readerTocSubtitle').textContent =
+        `${currentStory.title} · ${currentStory.chapters.length} chương`;
+    const jumpInput = document.getElementById('readerTocJumpInput');
+    jumpInput.min = firstChapNum;
+    jumpInput.max = firstChapNum + currentStory.chapters.length - 1;
+    jumpInput.value = '';
+    const list = document.getElementById('readerTocList');
+    list.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    currentStory.chapters.forEach((chapterFile, idx) => {
+        const num = firstChapNum + idx;
+        const rawTitle = Array.isArray(currentStory.chapterTitles) ? currentStory.chapterTitles[idx] : '';
+        const label = rawTitle ? cleanChapterTitle(rawTitle, `Chương ${num}`) : `Chương ${num}`;
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'reader-toc-item'
+            + (chapterFile === currentChapterFile ? ' active' : '')
+            + (bookmarks.includes(chapterFile) ? ' bookmarked' : '');
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'toc-title';
+        titleSpan.textContent = label;
+        const numSpan = document.createElement('span');
+        numSpan.className = 'toc-num';
+        numSpan.textContent = `#${num}`;
+        item.append(titleSpan, numSpan);
+        item.addEventListener('click', () => goToChapterIndex(idx));
+        fragment.appendChild(item);
+    });
+    list.appendChild(fragment);
+    openReaderSheet('readerTocSheet');
+    const activeItem = list.querySelector('.reader-toc-item.active');
+    if (activeItem) activeItem.scrollIntoView({ block: 'center' });
+}
+
+function getChapterComments() {
+    if (!currentStory || !currentChapterFile) return [];
+    try {
+        const value = JSON.parse(localStorage.getItem(`comments_${currentStory.id}_${currentChapterFile}`) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function renderReaderComments() {
+    const list = document.getElementById('readerCommentList');
+    document.getElementById('readerCommentSubtitle').textContent =
+        `${currentChapterTitle || 'Chương này'} · lưu trên máy của bạn`;
+    const comments = getChapterComments();
+    list.innerHTML = '';
+    if (!comments.length) {
+        const empty = document.createElement('p');
+        empty.className = 'reader-comment-empty';
+        empty.textContent = 'Chưa có bình luận nào cho chương này. Viết dòng đầu tiên đi bạn.';
+        list.appendChild(empty);
+        return;
+    }
+    comments.forEach((comment, idx) => {
+        const item = document.createElement('div');
+        item.className = 'reader-comment-item';
+        const text = document.createElement('p');
+        text.textContent = comment.text;
+        const meta = document.createElement('div');
+        meta.className = 'reader-comment-meta';
+        const time = document.createElement('span');
+        time.textContent = new Date(comment.at).toLocaleString('vi-VN');
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'reader-comment-delete';
+        del.textContent = 'Xoá';
+        del.addEventListener('click', () => {
+            const next = getChapterComments();
+            next.splice(idx, 1);
+            setStoredJson(`comments_${currentStory.id}_${currentChapterFile}`, next);
+            renderReaderComments();
+        });
+        meta.append(time, del);
+        item.append(text, meta);
+        list.appendChild(item);
+    });
+}
+
+function openReaderComments() {
+    renderReaderComments();
+    openReaderSheet('readerCommentSheet');
+}
+
+function saveReaderComment() {
+    const input = document.getElementById('readerCommentInput');
+    const text = input.value.trim();
+    if (!text || !currentStory || !currentChapterFile) return;
+    const comments = getChapterComments();
+    comments.push({ text, at: Date.now() });
+    setStoredJson(`comments_${currentStory.id}_${currentChapterFile}`, comments);
+    input.value = '';
+    renderReaderComments();
+    showReaderToast('Đã lưu bình luận trên máy');
 }
 
 function updateReaderFontChoice() {
@@ -728,26 +1124,42 @@ function updateReaderFontChoice() {
     });
 }
 
+function updateReaderLineChoice() {
+    document.querySelectorAll('.reader-line-option').forEach(button => {
+        const isSelected = Number(button.dataset.lineHeight) === currentReaderLineHeight;
+        button.classList.toggle('active', isSelected);
+        button.setAttribute('aria-pressed', String(isSelected));
+    });
+}
+
 function setReaderFontSize(size) {
-    currentReaderFontSize = Math.max(14, Math.min(26, size));
+    currentReaderFontSize = Math.max(14, Math.min(28, size));
     document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
-    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 26;
+    document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;
     saveReadingSettings();
 }
 
 function updateReaderChapterTitle() {
-    const blocks = Array.from(chaptersContainer.querySelectorAll('.single-chapter-block'));
-    if (!blocks.length) return;
-    const activeBlock = blocks.find(block => block.getBoundingClientRect().bottom > window.innerHeight * 0.3) || blocks[0];
-    const heading = activeBlock.querySelector('.chapter-divider h3');
-    if (heading) readerTopTitle.textContent = heading.textContent;
+    const block = getActiveChapterBlock();
+    if (!block) return;
+    const kicker = block.querySelector('.chapter-kicker-top');
+    if (kicker) {
+        currentChapterTitle = kicker.textContent.trim();
+        document.getElementById('readerChapterLabel').textContent =
+            currentChapterTitle.replace(/^Chương\s+(\d+)\s*[:.\-]?\s*/i, 'Chương $1 · ');
+    }
+    if (block.dataset.chapterFile) currentChapterFile = block.dataset.chapterFile;
+    if (currentStory) readerTopTitle.textContent = currentStory.title;
+    updateBookmarkButton();
 }
 
 function navigateReader(direction) {
     if (!currentStory || !currentStory.chapters.length) return;
-    setReaderControlsOpen(false);
+    closeReaderSheets();
+    toggleReaderMenu(false);
     if (currentReaderMode === 'single') {
         const nextIndex = currentChapterIndex + direction;
         if (nextIndex < 0 || nextIndex >= currentStory.chapters.length) return;
@@ -811,11 +1223,18 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
 
             if (data.error) {
                 chapterBlock.innerHTML = `
-                    <div class="chapter-divider"><h3>Chương ${globalChapIndex}</h3></div>
+                    <div class="chapter-divider">
+                        <div class="chapter-kicker-top">Chương ${globalChapIndex}</div>
+                        <div class="chapter-eyebrow">Chương ${globalChapIndex}</div>
+                        <div class="chapter-rule"></div>
+                    </div>
                     <p style="color: #ef4444; text-align: center;">Không thể tải dữ liệu chương này.</p>
                 `;
             } else {
                 const chapTitle = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
+                const titleMatch = chapTitle.match(/^Chương\s+(\d+)\s*[:.\-]?\s*(.*)$/i);
+                const chapNumLabel = titleMatch ? titleMatch[1] : String(globalChapIndex);
+                const chapName = titleMatch ? titleMatch[2].trim() : chapTitle;
                 let contentHTML = '';
                 if (Array.isArray(data.content)) {
                     contentHTML = data.content.map(p => `<p>${p}</p>`).join('');
@@ -825,16 +1244,17 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
 
                 chapterBlock.innerHTML = `
                     <div class="chapter-divider">
-                        <span class="chapter-story-name">${currentStory.title}</span>
-                        <h3>${chapTitle}</h3>
+                        <div class="chapter-kicker-top">${chapTitle}</div>
+                        <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
+                        ${chapName ? `<h3>${chapName}</h3>` : ''}
+                        <div class="chapter-rule"></div>
                     </div>
                     <div class="chapter-body">${contentHTML}</div>
                 `;
             }
             chaptersContainer.appendChild(chapterBlock);
-            if (!data.error) {
-                if (singleChapter) storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${cleanChapterTitle(data.title, `Chương ${globalChapIndex}`)}</p>`;
-                if (!append && idx === 0) readerTopTitle.textContent = cleanChapterTitle(data.title, `Chương ${globalChapIndex}`);
+            if (!data.error && singleChapter) {
+                storyInfo.innerHTML = `<h2>${currentStory.title}</h2><p>${cleanChapterTitle(data.title, `Chương ${globalChapIndex}`)}</p>`;
             }
         });
 
@@ -873,8 +1293,11 @@ function setupAutoNextChapter() {
         previousScrollY = currentScrollY;
         if (viewReader.classList.contains('hidden')) return;
 
-        if (scrollDelta > 2 && currentScrollY > 120) setReaderBottomControlsVisible(false);
-        else if (scrollDelta < -2 || currentScrollY <= 120) setReaderBottomControlsVisible(true);
+        if (Math.abs(scrollDelta) > 4 && !anyReaderSheetOpen()) {
+            setReaderChromeVisible(false);
+            toggleReaderMenu(false);
+        }
+        updateReaderProgressUI();
 
         if (!autoNextEnabled || isFetchingNextPage) return;
         scheduleProgressSave();
@@ -1083,6 +1506,8 @@ function updatePaginationButtons() {
         : `Phần ${currentPageIndex} / ${totalPages}`;
     document.getElementById('miniPrevChapter').disabled = isFirst;
     document.getElementById('miniNextChapter').disabled = isLast;
+    document.getElementById('miniPrevLabel').textContent = isSingle ? 'Chương trước' : 'Phần trước';
+    document.getElementById('miniNextLabel').textContent = isSingle ? 'Chương sau' : 'Phần sau';
     prevButton.onclick = prevButtonBottom.onclick = () => navigateReader(-1);
     nextButton.onclick = nextButtonBottom.onclick = () => navigateReader(1);
 }
@@ -1111,8 +1536,22 @@ function setupEventListeners() {
         localStorage.setItem('site_theme', isLight ? 'light' : 'dark');
     };
 
-    document.getElementById('btnFontInc').onclick = () => setReaderFontSize(currentReaderFontSize + 2);
-    document.getElementById('btnFontDec').onclick = () => setReaderFontSize(currentReaderFontSize - 2);
+    document.getElementById('btnFontInc').onclick = () => setReaderFontSize(currentReaderFontSize + 1);
+    document.getElementById('btnFontDec').onclick = () => setReaderFontSize(currentReaderFontSize - 1);
+    document.getElementById('fontSizeRange').addEventListener('input', event => {
+        setReaderFontSize(Number(event.target.value));
+    });
+    document.querySelectorAll('.reader-line-option').forEach(button => {
+        button.onclick = () => {
+            currentReaderLineHeight = Number(button.dataset.lineHeight);
+            document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
+            updateReaderLineChoice();
+            saveReadingSettings();
+        };
+    });
+    document.querySelectorAll('.reader-mode-option').forEach(button => {
+        button.onclick = () => switchReaderMode(button.dataset.readerMode);
+    });
 
     document.querySelectorAll('.reader-font-option').forEach(button => {
         button.onclick = () => {
@@ -1124,16 +1563,6 @@ function setupEventListeners() {
     });
 
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
-        btn.onclick = (e) => {
-            const theme = e.currentTarget.dataset.rtheme;
-            document.querySelectorAll('.r-theme-btn').forEach(b => {
-                const active = b === e.currentTarget;
-                b.classList.toggle('active', active);
-                b.setAttribute('aria-pressed', String(active));
-            });
-            document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
-            document.body.classList.add(`reader-theme-${theme}`);
-            saveReadingSettings();
-        };
+        btn.onclick = (e) => applyReaderTheme(e.currentTarget.dataset.rtheme);
     });
 }
