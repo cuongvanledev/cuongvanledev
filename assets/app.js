@@ -724,7 +724,7 @@ function scheduleProgressSave() {
     progressSaveTimer = setTimeout(() => {
         saveReadingProgress();
         renderContinueReading();
-    }, 500);
+    }, 3000);
 }
 
 function restorePreferences() {

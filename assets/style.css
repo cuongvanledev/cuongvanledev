@@ -1694,3 +1694,6 @@ body.theme-soft::before, body.theme-soft::after {
     animation: none !important;
     opacity: 0.25;
 }
+
+/* Reader: fully hide animated background layers */
+body.reading-mode::before, body.reading-mode::after { display: none !important; }
