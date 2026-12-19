@@ -1847,7 +1847,7 @@ function setupEventListeners() {
         btn.onclick = (e) => applyReaderTheme(e.currentTarget.dataset.rtheme);
     });
 }
-// ===== Thời tiết TP. Hồ Chí Minh: giao diện đổi theo trời thật =====
+// ===== Thời tiết theo định vị: giao diện đổi theo trời thật nơi bạn ở =====
 function weatherModeFromCode(code) {
     if ([200, 386, 389, 392, 395].includes(code)) return 'storm';
     if ([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 320, 353, 356, 359, 362, 365, 374, 377].includes(code)) return 'rain';
@@ -1858,34 +1858,58 @@ function weatherModeFromCode(code) {
 }
 const WEATHER_LABELS = { clear: 'Trời quang', partly: 'Ít mây', cloud: 'Nhiều mây', fog: 'Sương mù', rain: 'Đang mưa', storm: 'Mưa giông' };
 const WEATHER_ICONS = { clear: '☀️', partly: '🌤️', cloud: '☁️', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
-function applyWeather(mode, temp) {
-    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()));
+function applyWeather(mode, temp, place) {
+    const hour = new Date().getHours();
     const isDay = hour >= 6 && hour < 18;
     document.body.classList.remove('wx-clear', 'wx-partly', 'wx-cloud', 'wx-fog', 'wx-rain', 'wx-storm', 'wx-day', 'wx-night');
     document.body.classList.add(`wx-${mode}`, isDay ? 'wx-day' : 'wx-night');
     const chip = document.getElementById('weatherChip');
     if (chip && temp !== null && temp !== undefined) {
         const icon = mode === 'clear' && !isDay ? '🌙' : WEATHER_ICONS[mode];
-        chip.textContent = `${icon} TP.HCM ${temp}°C · ${WEATHER_LABELS[mode]}`;
+        chip.textContent = `${icon} ${place || 'TP.HCM'} ${temp}°C · ${WEATHER_LABELS[mode]}`;
         chip.classList.remove('hidden');
     }
 }
-async function loadWeather() {
+async function fetchWeatherAt(lat, lon, fallbackPlace) {
+    const [wxRes, geoRes] = await Promise.allSettled([
+        fetch(`https://wttr.in/${lat},${lon}?format=j1`),
+        fallbackPlace ? Promise.reject(new Error('skip')) :
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=vi`)
+    ]);
+    if (wxRes.status !== 'fulfilled' || !wxRes.value.ok) return;
+    const data = await wxRes.value.json();
+    const cur = data.current_condition[0];
+    const mode = weatherModeFromCode(Number(cur.weatherCode));
+    const temp = Number(cur.temp_C);
+    let place = fallbackPlace || '';
+    if (!place && geoRes.status === 'fulfilled' && geoRes.value.ok) {
+        try {
+            const geo = await geoRes.value.json();
+            const a = geo.address || {};
+            place = a.city || a.town || a.state || a.county || '';
+        } catch (e) { /* giữ trống */ }
+    }
+    if (!place) place = 'Vị trí của bạn';
+    applyWeather(mode, temp, place);
+    try { localStorage.setItem('wx_loc', JSON.stringify({ mode, temp, place, lat, lon, at: Date.now() })); } catch (e) {}
+}
+function loadWeather() {
     const forced = new URLSearchParams(location.search).get('wx');
-    if (forced && WEATHER_LABELS[forced]) { applyWeather(forced, 28); return; }
-    try {
-        const cached = JSON.parse(localStorage.getItem('wx_hcm') || 'null');
-        if (cached && Date.now() - cached.at < 30 * 60 * 1000) { applyWeather(cached.mode, cached.temp); return; }
-    } catch (e) { /* bỏ qua cache hỏng */ }
-    try {
-        const res = await fetch('https://wttr.in/Ho_Chi_Minh_City?format=j1');
-        if (!res.ok) return;
-        const data = await res.json();
-        const cur = data.current_condition[0];
-        const mode = weatherModeFromCode(Number(cur.weatherCode));
-        const temp = Number(cur.temp_C);
-        applyWeather(mode, temp);
-        try { localStorage.setItem('wx_hcm', JSON.stringify({ mode, temp, at: Date.now() })); } catch (e) {}
-    } catch (e) { /* không có mạng thì giữ nền vũ trụ mặc định */ }
+    if (forced && WEATHER_LABELS[forced]) { applyWeather(forced, 28, 'TP.HCM'); return; }
+    const fallback = () => fetchWeatherAt(10.7769, 106.7009, 'TP.HCM').catch(() => {});
+    if (!navigator.geolocation) { fallback(); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+        const lat = Math.round(pos.coords.latitude * 100) / 100;
+        const lon = Math.round(pos.coords.longitude * 100) / 100;
+        try {
+            const cached = JSON.parse(localStorage.getItem('wx_loc') || 'null');
+            if (cached && Date.now() - cached.at < 30 * 60 * 1000 &&
+                Math.abs(cached.lat - lat) < 0.2 && Math.abs(cached.lon - lon) < 0.2) {
+                applyWeather(cached.mode, cached.temp, cached.place);
+                return;
+            }
+        } catch (e) { /* bỏ qua cache hỏng */ }
+        fetchWeatherAt(lat, lon, '').catch(() => {});
+    }, fallback, { timeout: 8000, maximumAge: 10 * 60 * 1000 });
 }
 loadWeather();
