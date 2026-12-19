@@ -6,7 +6,7 @@
     <title>Đọc Truyện & Nghe Audio - Chuyên Nghiệp</title>
     <meta name="description" content="TruyenPro - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261219">
+    <link rel="stylesheet" href="./assets/style.css?v=20261219q">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
             <nav class="nav-links">
                 <a href="#home" class="nav-home-link active" id="navHome">Trang Chủ</a>
                 <a href="#audio-home" class="nav-home-link" id="navAudioHome">🎧 Kho Audio</a>
+                <a href="#owner" class="nav-home-link" id="navOwner">✦ Ký Chủ</a>
                 <button id="themeToggleBtn" class="btn-theme-toggle" type="button" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
                     <span class="icon-theme">🌙</span>
                 </button>
@@ -41,6 +42,7 @@
                     <span class="search-icon">🔍</span>
                     <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm kiếm tên truyện, tác giả...">
                 </div>
+                <a href="#owner" class="owner-hero-btn">✦ Xem bảng hệ thống của ký chủ</a>
             </div>
         </div>
 
@@ -67,6 +69,13 @@
                 </div>
             </div>
             <div id="storyGrid" class="story-grid"></div>
+        </div>
+    </section>
+
+    <!-- VIEW 1.1: HỒ SƠ KÝ CHỦ (BẢNG HỆ THỐNG) -->
+    <section id="viewOwner" class="view-section hidden">
+        <div class="container owner-page">
+            <div id="ownerProfile"></div>
         </div>
     </section>
 
@@ -348,6 +357,7 @@
         </div>
     </footer>
 
-    <script src="./assets/app.js?v=20261219"></script>
+    <script src="./assets/owner-images.js?v=20261219q"></script>
+    <script src="./assets/app.js?v=20261219q"></script>
 </body>
 </html>

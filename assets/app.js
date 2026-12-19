@@ -1,5 +1,212 @@
 const CHAPTERS_PER_PAGE = 10;
 
+// ============================================================
+// HỒ SƠ KÝ CHỦ — sửa thông tin hiển thị ngay tại đây
+// Chỉ số / tiến độ bên dưới là minh họa phong cách hệ thống,
+// bạn đổi số tùy ý, trang tự vẽ lại.
+// ============================================================
+const OWNER_PROFILE = {
+    name: 'Lê Văn Cường',
+    avatarImage: (window.OWNER_IMAGES || {}).avatar || '',
+    avatarLetter: 'C',
+    level: 31, // sửa tay khi lên cấp, không lưu ngày sinh trong code
+    expPercent: 22,
+    title: 'Lập trình viên · Người tu luyện công nghệ',
+    realm: '??? · Không thể dò xét',
+    status: 'Đang ẩn mình tu luyện',
+    quote: 'Thiên Đạo Thù Cần ắt sẽ ban cho người chăm chỉ quả ngọt xứng đáng.',
+    info: [
+        ['Họ và tên', 'Lê Văn Cường'],
+        ['Thân phận', 'Bảo mật · Không thể dò xét'],
+        ['Thiên phú', '???'],
+        ['Nghề nghiệp', 'Lập trình viên'],
+        ['Khu vực', 'Việt Nam'],
+        ['Chủ tu', 'Fullstack + AI ứng dụng'],
+        ['Phó tu', 'Vọc phần cứng, motor, BLE'],
+        ['Sở thích', 'Tiên hiệp hệ thống, Thiên Đạo Thù Cần'],
+        ['Phong cách', 'Kiếm khách áo trắng dưới trăng']
+    ],
+    stats: [
+        ['Lập trình', 86],
+        ['AI ứng dụng', 68],
+        ['Tiên hiệp / truyện chữ', 94],
+        ['Phần cứng / điện tử', 74],
+        ['Kiên trì cày cuốc', 92],
+        ['Tiếng Anh', 42]
+    ],
+    skills: [
+        ['Thiên Đạo Thù Cần', 'SSS', 'Càng chăm chỉ càng mạnh, không bình cảnh'],
+        ['Pipeline dịch truyện', 'S', 'Tải truyện, dịch, xuất bản web, gen audio'],
+        ['Chẩn đoán motor', 'A', 'Đo đạc tách lỗi từng bước, không đoán mò'],
+        ['BLE / Bluetooth LE', 'A', 'Giải mã giao thức thiết bị, dựng app thay thế'],
+        ['Tự động hoá', 'S', 'Tool Python, script, workflow một chạm']
+    ],
+    equipment: [
+        ['💻', 'Laptop Ubuntu', 'Pháp bảo chủ tu, chạy pipeline và tool'],
+        ['📱', 'iPhone 14 Pro', 'Máy đọc / nghe truyện hằng ngày'],
+        ['⌚', 'Huawei Watch GT6', 'Đang nghiên cứu app chỉ đường tự làm'],
+        ['📖', 'TruyenPro', 'Web đọc truyện cá nhân, 1.200+ chương']
+    ],
+    quests: [
+        ['Lộ trình 6 tháng Fullstack + AI ứng dụng', 35],
+        ['Pipeline truyện tiên hiệp: dịch → web → audio', 62],
+        ['App thay thế chống trộm xe Pitech Fox', 78],
+        ['App chỉ đường tự làm cho Watch GT6', 20]
+    ],
+    achievements: [
+        '🏆 Dựng TruyenPro từ con số 0',
+        '⚔️ Giải mã giao thức khoá chống trộm xe',
+        '🎧 Audio Studio gen truyện song song nhiều luồng',
+        '🛠️ Hồi sinh máy bơm, quạt, motor đủ loại',
+        '🌙 Đọc truyện hệ thống tới chương nghìn'
+    ]
+};
+
+function renderOwnerProfile() {
+    const el = document.getElementById('ownerProfile');
+    if (!el || el.dataset.rendered) return;
+    const o = OWNER_PROFILE;
+    const level = o.level;
+    const expPercent = o.expPercent;
+    const statRows = o.stats.map(([label, value]) => `
+        <div class="sys-stat">
+            <div class="sys-stat-head"><span>${label}</span><strong class="sys-count" data-count="${value}">0</strong></div>
+            <div class="sys-bar"><span style="--w:${value}%"></span></div>
+        </div>`).join('');
+    const infoRows = o.info.map(([k, v]) => `
+        <div class="sys-info-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+    const skillRows = o.skills.map(([name, rank, desc]) => `
+        <div class="sys-skill">
+            <span class="sys-rank sys-rank-${rank.toLowerCase()}">${rank}</span>
+            <div><strong>${name}</strong><p>${desc}</p></div>
+        </div>`).join('');
+    const equipRows = o.equipment.map(([icon, name, desc]) => `
+        <div class="sys-equip"><span class="sys-equip-icon">${icon}</span>
+            <div><strong>${name}</strong><p>${desc}</p></div>
+        </div>`).join('');
+    const questRows = o.quests.map(([name, value]) => `
+        <div class="sys-quest">
+            <div class="sys-stat-head"><span>${name}</span><strong class="sys-count" data-count="${value}" data-suffix="%">0%</strong></div>
+            <div class="sys-bar sys-bar-quest"><span style="--w:${value}%"></span></div>
+        </div>`).join('');
+    const badges = o.achievements.map(a => `<span class="sys-badge">${a}</span>`).join('');
+
+    el.innerHTML = `
+    <div class="sys-panel">
+        <div class="sys-embers" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<span style="left:${(i * 53) % 100}%;--s:${2 + (i % 3)}px;--d:${7 + (i % 6)}s;--delay:${-(i * 1.37) % 9}s;--sway:${(i % 2 ? 1 : -1) * (14 + (i % 4) * 9)}px"></span>`).join('')}</div>
+        <div class="sys-panel-top">
+            <span class="sys-panel-tag">✦ THIÊN ĐẠO HỆ THỐNG ✦</span>
+            <span class="sys-online"><i></i>${o.status}</span>
+        </div>
+        <div class="sys-hero">
+            <div class="sys-dragon-wrap">
+                <img class="sys-dragon" src="${(window.OWNER_IMAGES || {}).dragon || ''}" alt="" aria-hidden="true">
+                <div class="sys-avatar">${o.avatarImage ? `<img src="${o.avatarImage}" alt="Avatar ký chủ">` : `<span>${o.avatarLetter || o.name.charAt(0)}</span>`}</div>
+            </div>
+            <div class="sys-hero-info">
+                <div class="sys-name-row">
+                    <h1>${o.name}</h1>
+                    <span class="sys-level">Lv.${level}</span>
+                </div>
+                <p class="sys-title">${o.title}</p>
+                <p class="sys-realm">Cảnh giới: <strong>${o.realm}</strong></p>
+                <div class="sys-exp">
+                    <div class="sys-exp-head">
+                        <span class="sys-exp-label">✦ Kinh nghiệm tu luyện</span>
+                        <strong class="sys-exp-pct sys-count" data-count="${expPercent}" data-suffix="%">0%</strong>
+                    </div>
+                    <div class="sys-exp-track">
+                        <span class="sys-exp-node sys-exp-node-now">Lv.${level}</span>
+                        <div class="sys-bar sys-bar-exp" role="progressbar" aria-valuenow="${expPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Kinh nghiệm tới cấp ${level + 1}"><span style="--w:${expPercent}%"></span></div>
+                        <span class="sys-exp-node sys-exp-node-next">Lv.${level + 1}</span>
+                    </div>
+                    <p class="sys-exp-foot">Còn <strong>${100 - expPercent}%</strong> nữa đột phá cấp ${level + 1} · Thiên Đạo Thù Cần đang cộng dồn</p>
+                </div>
+            </div>
+        </div>
+        <blockquote class="sys-quote"><span>“${o.quote}”</span></blockquote>
+        <div class="sys-tabs" role="tablist" aria-label="Mục hồ sơ">
+            <button class="sys-tab active" type="button" role="tab" aria-selected="true" data-sys-tab="profile">◈ Hồ sơ</button>
+            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="skills">⚔ Kỹ năng</button>
+            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="quests">🏆 Nhiệm vụ</button>
+        </div>
+        <div class="sys-tab-panel active" data-sys-panel="profile">
+            <div class="sys-grid">
+                <section class="sys-card">
+                    <h2>◈ Thông tin ký chủ</h2>
+                    ${infoRows}
+                </section>
+                <section class="sys-card">
+                    <h2>◈ Thuộc tính</h2>
+                    ${statRows}
+                </section>
+            </div>
+        </div>
+        <div class="sys-tab-panel" data-sys-panel="skills" hidden>
+            <div class="sys-grid">
+                <section class="sys-card">
+                    <h2>◈ Kỹ năng</h2>
+                    ${skillRows}
+                </section>
+                <section class="sys-card">
+                    <h2>◈ Trang bị</h2>
+                    ${equipRows}
+                </section>
+            </div>
+        </div>
+        <div class="sys-tab-panel" data-sys-panel="quests" hidden>
+            <div class="sys-grid">
+                <section class="sys-card sys-card-wide">
+                    <h2>◈ Nhiệm vụ đang làm</h2>
+                    ${questRows}
+                </section>
+                <section class="sys-card sys-card-wide">
+                    <h2>◈ Thành tựu</h2>
+                    <div class="sys-badges">${badges}</div>
+                </section>
+            </div>
+        </div>
+        <p class="sys-foot">TruyenPro · Web đọc truyện cá nhân của ${o.name} · Chỉ số mang tính minh họa phong cách hệ thống</p>
+    </div>`;
+    el.dataset.rendered = '1';
+    el.querySelectorAll('.sys-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            el.querySelectorAll('.sys-tab').forEach(t => {
+                const active = t === tab;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+            el.querySelectorAll('.sys-tab-panel').forEach(panel => {
+                const active = panel.dataset.sysPanel === tab.dataset.sysTab;
+                panel.hidden = !active;
+                panel.classList.toggle('active', active);
+                if (active) animateSysCounts(panel);
+            });
+        });
+    });
+    animateSysCounts(el);
+}
+
+function animateSysCounts(root) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.sys-count').forEach(el => {
+        const target = Number(el.dataset.count) || 0;
+        const suffix = el.dataset.suffix || '';
+        if (reduceMotion) { el.textContent = target + suffix; return; }
+        const start = performance.now();
+        const duration = 750;
+        const tick = now => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    });
+}
+
+
+
 let storiesData = [];
 let audioStoriesData = [];
 let currentStory = null;
@@ -34,6 +241,7 @@ let currentChapterTitle = '';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const viewHome = document.getElementById('viewHome');
+const viewOwner = document.getElementById('viewOwner');
 const viewAudioHome = document.getElementById('viewAudioHome');
 const viewDetail = document.getElementById('viewDetail');
 const viewReader = document.getElementById('viewReader');
@@ -107,9 +315,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 window.addEventListener('hashchange', handleRouting);
 
+let lastRouteOrder = 0;
 function handleRouting() {
     const hash = window.location.hash.replace('#', '') || 'home';
     const parts = hash.split('/');
+    const routeOrder = { home: 0, owner: 1, 'audio-home': 2, story: 3, read: 4, audio: 5 }[parts[0]] ?? 0;
+    document.documentElement.style.setProperty('--page-from-x', routeOrder >= lastRouteOrder ? '26px' : '-26px');
+    lastRouteOrder = routeOrder;
     document.body.classList.toggle('reading-mode', parts[0] === 'read');
 
     if (!viewReader.classList.contains('hidden')) {
@@ -122,6 +334,7 @@ function handleRouting() {
         setReaderChromeVisible(false);
     }
     viewHome.classList.add('hidden');
+    viewOwner.classList.add('hidden');
     viewAudioHome.classList.add('hidden');
     viewDetail.classList.add('hidden');
     viewReader.classList.add('hidden');
@@ -129,11 +342,19 @@ function handleRouting() {
 
     document.getElementById('navHome').classList.remove('active');
     document.getElementById('navAudioHome').classList.remove('active');
+    document.getElementById('navOwner').classList.remove('active');
 
     if (parts[0] === 'home' || parts[0] === '') {
         viewHome.classList.remove('hidden');
         document.getElementById('navHome').classList.add('active');
         document.title = "Đọc Truyện Chữ Online - TruyenPro";
+        window.scrollTo(0, 0);
+    }
+    else if (parts[0] === 'owner') {
+        renderOwnerProfile();
+        viewOwner.classList.remove('hidden');
+        document.getElementById('navOwner').classList.add('active');
+        document.title = "Hồ sơ ký chủ - TruyenPro";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'audio-home') {
