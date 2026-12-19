@@ -1640,3 +1640,40 @@ body.wx-storm .weather-layer::after {
 @media (prefers-reduced-motion: reduce) {
     .weather-layer, body.wx-storm .weather-layer::after { animation: none !important; }
 }
+
+/* Soft theme: muted, low-glare */
+body.theme-soft {
+    --bg-primary: #23211d;
+    --bg-secondary: #2b2924;
+    --bg-card: #2b2924;
+    --bg-card-hover: #33302a;
+    --text-primary: #e8e2d5;
+    --text-secondary: #a89f8d;
+    --accent: #8fae94;
+    --accent-hover: #7a9a80;
+    --accent-glow: rgba(143, 174, 148, 0.12);
+    --border-color: #3d3a33;
+    --shadow-sm: none;
+    --shadow-lg: none;
+}
+body.theme-soft.theme-light {
+    --bg-primary: #f3efe6;
+    --bg-secondary: #faf7ef;
+    --bg-card: #faf7ef;
+    --bg-card-hover: #f3efe6;
+    --text-primary: #3a362e;
+    --text-secondary: #7d7668;
+    --accent: #5f7f68;
+    --accent-hover: #4f6d58;
+    --border-color: #ddd5c4;
+}
+body.theme-soft *, body.theme-soft *::before, body.theme-soft *::after {
+    animation: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+body.theme-soft .story-card, body.theme-soft .continue-section, body.theme-soft .hero-banner {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+}
+#softThemeBtn[aria-pressed="true"] { outline: 2px solid var(--accent); }

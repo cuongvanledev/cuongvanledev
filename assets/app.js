@@ -730,6 +730,11 @@ function scheduleProgressSave() {
 function restorePreferences() {
     const theme = localStorage.getItem('site_theme');
     if (theme === 'light') document.body.classList.add('theme-light');
+    if (localStorage.getItem('soft_theme') === 'on') {
+        document.body.classList.add('theme-soft');
+        const softBtn = document.getElementById('softThemeBtn');
+        if (softBtn) softBtn.setAttribute('aria-pressed', 'true');
+    }
     document.querySelector('.icon-theme').textContent = theme === 'light' ? '☀️' : '🌙';
 
     const savedSettings = getReadingSettings();
@@ -1813,6 +1818,14 @@ function setupEventListeners() {
         renderStoryGrid(getFilteredStories());
     });
 
+    const softThemeBtn = document.getElementById('softThemeBtn');
+    if (softThemeBtn) {
+        softThemeBtn.onclick = () => {
+            const on = document.body.classList.toggle('theme-soft');
+            softThemeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            localStorage.setItem('soft_theme', on ? 'on' : 'off');
+        };
+    }
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     themeToggleBtn.onclick = () => {
         document.body.classList.toggle('theme-light');
