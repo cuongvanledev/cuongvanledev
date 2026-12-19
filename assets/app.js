@@ -642,29 +642,33 @@ function setStoredJson(key, value) {
 }
 
 function renderContinueReading() {
-    const progress = storiesData
+    const items = storiesData
         .map(story => ({ story, progress: getReadingProgress(story.id) }))
         .filter(item => item.progress && item.story.chapters.includes(item.progress.chapterFile))
-        .sort((a, b) => (b.progress.updatedAt || 0) - (a.progress.updatedAt || 0))[0];
+        .sort((a, b) => (b.progress.updatedAt || 0) - (a.progress.updatedAt || 0))
+        .slice(0, 5);
 
-    if (!progress) {
+    if (!items.length) {
         continueReading.classList.add('hidden');
         continueReading.innerHTML = '';
         return;
     }
 
-    const { story, progress: saved } = progress;
-    const index = story.chapters.indexOf(saved.chapterFile);
-    const chapterNumber = getFirstChapNum(story) + index;
-    const resumeRoute = `#read/${encodeURIComponent(story.id)}/resume/${chapterNumber}`;
     continueReading.classList.remove('hidden');
     continueReading.innerHTML = `
         <div>
             <span class="eyebrow">ĐỌC TIẾP</span>
-            <h2>${story.title}</h2>
-            <p>Chương ${chapterNumber} · Tiếp tục từ vị trí đã lưu</p>
+            ${items.map(({ story, progress: saved }) => {
+                const index = story.chapters.indexOf(saved.chapterFile);
+                const chapterNumber = getFirstChapNum(story) + index;
+                const resumeRoute = `#read/${encodeURIComponent(story.id)}/resume/${chapterNumber}`;
+                return `<div class="continue-item">
+                    <h2>${story.title}</h2>
+                    <p>Chương ${chapterNumber} · Tiếp tục từ vị trí đã lưu</p>
+                    <a class="btn-read-start" href="${resumeRoute}">Tiếp tục đọc →</a>
+                </div>`;
+            }).join('')}
         </div>
-        <a class="btn-read-start" href="${resumeRoute}">Tiếp tục đọc →</a>
     `;
 }
 
