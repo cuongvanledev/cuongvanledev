@@ -7,23 +7,22 @@ const CHAPTERS_PER_PAGE = 10;
 // ============================================================
 const OWNER_PROFILE = {
     name: 'Lê Văn Cường',
-    avatarImage: (window.OWNER_IMAGES || {}).avatar || '',
     avatarLetter: 'C',
     level: 31, // sửa tay khi lên cấp, không lưu ngày sinh trong code
     expPercent: 22,
     title: 'Lập trình viên · Người tu luyện công nghệ',
-    realm: '??? · Không thể dò xét',
+    realm: 'Không thể dò xét',
     status: 'Đang ẩn mình tu luyện',
     quote: 'Thiên Đạo Thù Cần ắt sẽ ban cho người chăm chỉ quả ngọt xứng đáng.',
     info: [
         ['Họ và tên', 'Lê Văn Cường'],
-        ['Thân phận', 'Bảo mật · Không thể dò xét'],
+        ['Thân phận', 'Không thể dò xét'],
         ['Thiên phú', '???'],
         ['Nghề nghiệp', 'Lập trình viên'],
         ['Khu vực', 'Việt Nam'],
         ['Chủ tu', 'Fullstack + AI ứng dụng'],
         ['Phó tu', 'Vọc phần cứng, motor, BLE'],
-        ['Sở thích', 'Tiên hiệp hệ thống, Thiên Đạo Thù Cần'],
+        ['Sở thích', 'Đọc truyện'],
         ['Phong cách', 'Kiếm khách áo trắng dưới trăng']
     ],
     stats: [
@@ -62,19 +61,53 @@ const OWNER_PROFILE = {
     ]
 };
 
+let ownerImagesPromise = null;
+function ensureOwnerImages() {
+    if (window.OWNER_IMAGES) return Promise.resolve(window.OWNER_IMAGES);
+    if (!ownerImagesPromise) {
+        ownerImagesPromise = new Promise(resolve => {
+            const script = document.createElement('script');
+            script.src = './assets/owner-images.js?v=20261219q';
+            script.onload = () => resolve(window.OWNER_IMAGES || {});
+            script.onerror = () => resolve({});
+            document.head.appendChild(script);
+        });
+    }
+    return ownerImagesPromise;
+}
+function applyOwnerImages() {
+    const images = window.OWNER_IMAGES || {};
+    const wrap = document.querySelector('.sys-dragon-wrap');
+    if (!wrap) return;
+    if (images.dragon && !wrap.querySelector('.sys-dragon')) {
+        const dragon = document.createElement('img');
+        dragon.className = 'sys-dragon';
+        dragon.src = images.dragon;
+        dragon.alt = '';
+        dragon.setAttribute('aria-hidden', 'true');
+        wrap.insertBefore(dragon, wrap.firstChild);
+    }
+    const avatar = wrap.querySelector('.sys-avatar');
+    if (images.avatar && avatar && !avatar.querySelector('img')) {
+        avatar.innerHTML = `<img src="${images.avatar}" alt="Avatar ký chủ">`;
+    }
+}
+
 function renderOwnerProfile() {
     const el = document.getElementById('ownerProfile');
-    if (!el || el.dataset.rendered) return;
+    if (!el) return;
+    ensureOwnerImages().then(applyOwnerImages);
+    if (el.dataset.rendered) return;
     const o = OWNER_PROFILE;
     const level = o.level;
     const expPercent = o.expPercent;
     const statRows = o.stats.map(([label, value]) => `
         <div class="sys-stat">
             <div class="sys-stat-head"><span>${label}</span><strong class="sys-count" data-count="${value}">0</strong></div>
-            <div class="sys-bar"><span style="--w:${value}%"></span></div>
+            <div class="sys-bar sys-bar-rope" style="--w:${value}%"><span style="--w:${value}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
         </div>`).join('');
-    const infoRows = o.info.map(([k, v]) => `
-        <div class="sys-info-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+    const infoRows = o.info.map(([k, v], i) => `
+        <div class="sys-info-row"><span>${k}</span><strong class="sys-tag sys-tag-${i % 6}">${v}</strong></div>`).join('');
     const skillRows = o.skills.map(([name, rank, desc]) => `
         <div class="sys-skill">
             <span class="sys-rank sys-rank-${rank.toLowerCase()}">${rank}</span>
@@ -100,8 +133,8 @@ function renderOwnerProfile() {
         </div>
         <div class="sys-hero">
             <div class="sys-dragon-wrap">
-                <img class="sys-dragon" src="${(window.OWNER_IMAGES || {}).dragon || ''}" alt="" aria-hidden="true">
-                <div class="sys-avatar">${o.avatarImage ? `<img src="${o.avatarImage}" alt="Avatar ký chủ">` : `<span>${o.avatarLetter || o.name.charAt(0)}</span>`}</div>
+                ${(window.OWNER_IMAGES || {}).dragon ? `<img class="sys-dragon" src="${window.OWNER_IMAGES.dragon}" alt="" aria-hidden="true">` : ''}
+                <div class="sys-avatar">${(window.OWNER_IMAGES || {}).avatar ? `<img src="${window.OWNER_IMAGES.avatar}" alt="Avatar ký chủ">` : `<span>${o.avatarLetter || o.name.charAt(0)}</span>`}</div>
             </div>
             <div class="sys-hero-info">
                 <div class="sys-name-row">
@@ -117,7 +150,7 @@ function renderOwnerProfile() {
                     </div>
                     <div class="sys-exp-track">
                         <span class="sys-exp-node sys-exp-node-now">Lv.${level}</span>
-                        <div class="sys-bar sys-bar-exp" role="progressbar" aria-valuenow="${expPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Kinh nghiệm tới cấp ${level + 1}"><span style="--w:${expPercent}%"></span></div>
+                        <div class="sys-bar sys-bar-exp sys-bar-rope" style="--w:${expPercent}%" role="progressbar" aria-valuenow="${expPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Kinh nghiệm tới cấp ${level + 1}"><span style="--w:${expPercent}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
                         <span class="sys-exp-node sys-exp-node-next">Lv.${level + 1}</span>
                     </div>
                     <p class="sys-exp-foot">Còn <strong>${100 - expPercent}%</strong> nữa đột phá cấp ${level + 1} · Thiên Đạo Thù Cần đang cộng dồn</p>
