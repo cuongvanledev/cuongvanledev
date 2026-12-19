@@ -1687,3 +1687,10 @@ body.theme-soft .story-card, body.theme-soft .continue-section, body.theme-soft 
 /* Compact chapter groups: one horizontal scroll row */
 .chapter-group-tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; padding-bottom:6px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
 .group-tab-btn { flex:0 0 auto; white-space:nowrap; }
+
+/* Reader performance: no animated background while reading */
+body.reading-mode::before, body.reading-mode::after,
+body.theme-soft::before, body.theme-soft::after {
+    animation: none !important;
+    opacity: 0.25;
+}
