@@ -1591,3 +1591,52 @@ body.theme-light .bg-cosmos { opacity: 0.35; }
     #navHome { display: none; }
     .header-inner { gap: 8px; }
 }
+
+/* ===== Giao diện theo thời tiết TP.HCM ===== */
+.weather-chip {
+    padding: 7px 14px; border-radius: 999px; font-size: 0.88rem; color: #e0e7ff;
+    background: rgba(99,102,241,0.16); border: 1px solid rgba(165,180,252,0.4);
+}
+.weather-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+body.wx-clear.wx-day .weather-layer {
+    background: radial-gradient(circle at 12% 8%, rgba(251,191,36,0.4), rgba(251,191,36,0.12) 26%, transparent 48%);
+    animation: wx-sun-pulse 7s ease-in-out infinite;
+}
+@keyframes wx-sun-pulse { 0%,100% { opacity: 0.8; } 50% { opacity: 1; } }
+body.wx-clear.wx-night .weather-layer {
+    background: radial-gradient(circle at 86% 10%, rgba(226,232,240,0.32), rgba(148,163,255,0.1) 24%, transparent 44%);
+}
+body.wx-partly .weather-layer, body.wx-cloud .weather-layer {
+    background:
+        radial-gradient(ellipse 46% 16% at 22% 12%, rgba(203,213,225,0.2), transparent 70%),
+        radial-gradient(ellipse 52% 18% at 74% 22%, rgba(148,163,184,0.18), transparent 70%),
+        radial-gradient(ellipse 40% 14% at 48% 4%, rgba(226,232,240,0.14), transparent 70%);
+    animation: wx-cloud-drift 46s ease-in-out infinite alternate;
+}
+body.wx-cloud .weather-layer { opacity: 1.35; }
+@keyframes wx-cloud-drift { from { transform: translateX(-2.5%); } to { transform: translateX(2.5%); } }
+body.wx-fog .weather-layer {
+    background:
+        linear-gradient(180deg, transparent 42%, rgba(203,213,225,0.16) 68%, rgba(226,232,240,0.3) 100%),
+        radial-gradient(ellipse 70% 22% at 50% 88%, rgba(226,232,240,0.28), transparent 70%);
+    animation: wx-cloud-drift 30s ease-in-out infinite alternate;
+}
+body.wx-rain .weather-layer, body.wx-storm .weather-layer {
+    background-image:
+        repeating-linear-gradient(105deg, transparent 0 26px, rgba(147,197,253,0.2) 26px 27px, transparent 27px 54px),
+        repeating-linear-gradient(105deg, transparent 0 41px, rgba(191,219,254,0.13) 41px 42px, transparent 42px 83px);
+    background-size: 220px 320px, 340px 460px;
+    animation: wx-rain-fall 0.65s linear infinite;
+}
+@keyframes wx-rain-fall { from { background-position: 0 -320px, 0 -460px; } to { background-position: -84px 0, -120px 0; } }
+body.wx-storm .weather-layer::after {
+    content: ""; position: absolute; inset: 0; background: rgba(224,231,255,0.85); opacity: 0;
+    animation: wx-lightning 9s linear infinite;
+}
+@keyframes wx-lightning {
+    0%, 88%, 91.5%, 94%, 100% { opacity: 0; }
+    89% { opacity: 0.5; } 90% { opacity: 0.08; } 92.5% { opacity: 0.38; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .weather-layer, body.wx-storm .weather-layer::after { animation: none !important; }
+}

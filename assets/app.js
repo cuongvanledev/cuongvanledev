@@ -1847,3 +1847,45 @@ function setupEventListeners() {
         btn.onclick = (e) => applyReaderTheme(e.currentTarget.dataset.rtheme);
     });
 }
+// ===== Thời tiết TP. Hồ Chí Minh: giao diện đổi theo trời thật =====
+function weatherModeFromCode(code) {
+    if ([200, 386, 389, 392, 395].includes(code)) return 'storm';
+    if ([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 320, 353, 356, 359, 362, 365, 374, 377].includes(code)) return 'rain';
+    if ([143, 248, 260].includes(code)) return 'fog';
+    if ([119, 122].includes(code)) return 'cloud';
+    if (code === 116) return 'partly';
+    return 'clear';
+}
+const WEATHER_LABELS = { clear: 'Trời quang', partly: 'Ít mây', cloud: 'Nhiều mây', fog: 'Sương mù', rain: 'Đang mưa', storm: 'Mưa giông' };
+const WEATHER_ICONS = { clear: '☀️', partly: '🌤️', cloud: '☁️', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
+function applyWeather(mode, temp) {
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()));
+    const isDay = hour >= 6 && hour < 18;
+    document.body.classList.remove('wx-clear', 'wx-partly', 'wx-cloud', 'wx-fog', 'wx-rain', 'wx-storm', 'wx-day', 'wx-night');
+    document.body.classList.add(`wx-${mode}`, isDay ? 'wx-day' : 'wx-night');
+    const chip = document.getElementById('weatherChip');
+    if (chip && temp !== null && temp !== undefined) {
+        const icon = mode === 'clear' && !isDay ? '🌙' : WEATHER_ICONS[mode];
+        chip.textContent = `${icon} TP.HCM ${temp}°C · ${WEATHER_LABELS[mode]}`;
+        chip.classList.remove('hidden');
+    }
+}
+async function loadWeather() {
+    const forced = new URLSearchParams(location.search).get('wx');
+    if (forced && WEATHER_LABELS[forced]) { applyWeather(forced, 28); return; }
+    try {
+        const cached = JSON.parse(localStorage.getItem('wx_hcm') || 'null');
+        if (cached && Date.now() - cached.at < 30 * 60 * 1000) { applyWeather(cached.mode, cached.temp); return; }
+    } catch (e) { /* bỏ qua cache hỏng */ }
+    try {
+        const res = await fetch('https://wttr.in/Ho_Chi_Minh_City?format=j1');
+        if (!res.ok) return;
+        const data = await res.json();
+        const cur = data.current_condition[0];
+        const mode = weatherModeFromCode(Number(cur.weatherCode));
+        const temp = Number(cur.temp_C);
+        applyWeather(mode, temp);
+        try { localStorage.setItem('wx_hcm', JSON.stringify({ mode, temp, at: Date.now() })); } catch (e) {}
+    } catch (e) { /* không có mạng thì giữ nền vũ trụ mặc định */ }
+}
+loadWeather();
