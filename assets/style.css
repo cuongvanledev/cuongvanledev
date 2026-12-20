@@ -2019,3 +2019,4 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 .sys-sheet{border:0;background:transparent;padding:8px 2px}.stat-cell,.host-strip,.sys-head,.stats-strip{border:0 !important}.host-avatar{border:0}
 .sys-sheet section{margin-top:28px}.seal-title{border-left:3px solid #ff6a3d;padding-left:10px}.stat-cell{background:rgba(255,255,255,.03);border-radius:14px;margin:6px}
 .stat-cell{background:transparent;margin:0;padding:14px 0}.sys-sheet section{margin-top:18px}
+.chapter-name{font-size:1.35rem;font-weight:700;text-align:center;margin:8px 0;}

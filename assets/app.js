@@ -1489,7 +1489,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
             const globalChapIndex = startIndex + idx + firstChapNum;
             const chapFile = pageChapFiles[idx];
 
-            const chapterBlock = document.createElement('article');
+            const chapterBlock = document.createElement('section');
             chapterBlock.className = 'single-chapter-block';
             chapterBlock.id = `chap-${chapFile.replace(/[^a-zA-Z0-9]/g, '-')}`;
             chapterBlock.dataset.chapterFile = chapFile;
@@ -1519,7 +1519,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                     <div class="chapter-divider">
                         <div class="chapter-kicker-top">${chapTitle}</div>
                         <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
-                        ${chapName ? `<h3>${chapName}</h3>` : ''}
+                        ${chapName ? `<p class="chapter-name">${chapName}</p>` : ''}
                         <div class="chapter-rule"></div>
                     </div>
                     <div class="chapter-body">${contentHTML}</div>
