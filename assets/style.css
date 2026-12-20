@@ -1916,3 +1916,4 @@ body:has(#viewDetail:not(.hidden)) .bottom-tabbar{display:none !important;}
 .story-action-bar{position:sticky;bottom:0;display:flex;gap:10px;background:#120606;padding:12px 0;}
 .story-action-bar button{flex:1;padding:12px;border-radius:12px;background:#1c1c1c;color:#fff;border:1px solid #3a1410;}
 .story-action-bar .read-btn{background:#e83a1e !important;}
+body:has(#viewReader:not(.hidden)) .bottom-tabbar{display:none !important;}
