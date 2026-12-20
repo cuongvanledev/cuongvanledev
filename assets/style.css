@@ -1873,3 +1873,6 @@ body{background:#0a0505 !important;}
 .header-actions{margin-left:auto;display:flex;gap:10px;}
 .header-actions button{width:40px;height:40px;border-radius:50%;background:#1c1c1c;color:#fff;border:1px solid #333;font-size:18px;}
 .header-inner{display:flex;align-items:center;}
+.best-banner span,.best-banner h3,.best-banner p{display:none !important;}
+.best-banner{min-height:180px;}
+.story-card-author{display:none !important;}
