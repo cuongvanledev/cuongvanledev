@@ -1796,3 +1796,8 @@ header a, .site-header a, .logo, .brand { color:#f2f2f2 !important; }
 body * { -webkit-text-fill-color: inherit; }
 #viewHome *, #viewDetail * { color:#e8e8e8 !important; }
 #viewHome a, #viewDetail a { color:#ff6a4d !important; }
+
+/* Soft/light themes must not make text invisible on black */
+body.soft-theme, body.light-theme { background:#0d0d0d !important; color:#f2f2f2 !important; }
+body.soft-theme *, body.light-theme * { color:#e8e8e8 !important; }
+body.soft-theme .story-card, body.light-theme .story-card { background:#171717 !important; }
