@@ -1970,3 +1970,7 @@ body{background:#0a0505 !important;color:#f5f5f5 !important;}
 body{padding-bottom:0 !important;}
 main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 .reader-content,.reader-popup{background:#141414 !important;color:#f5f5f5 !important;}
+#viewAudioHome,#viewAudioPlayer,#viewOwner{background:#0a0505 !important;color:#f5f5f5 !important;}
+#viewAudioHome *,#viewAudioPlayer *{color:#f5f5f5 !important;}
+.bottom-tabbar{max-width:760px;margin:0 auto;left:0;right:0;}
+.story-action-bar{max-width:760px;margin:0 auto;}
