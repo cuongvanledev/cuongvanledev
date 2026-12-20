@@ -1963,3 +1963,6 @@ body:has(#viewReader:not(.hidden)) .bottom-tabbar{display:none !important;}
 .story-action-bar button{border-radius:999px !important;}
 .story-action-bar{grid-template-columns:.8fr .8fr 1.7fr !important;}
 .story-action-bar button{display:flex;align-items:center;justify-content:center;gap:7px;}
+.story-detail-card{display:block !important;}
+.detail-tabs{flex-wrap:nowrap;white-space:nowrap;}
+.detail-stats div{white-space:nowrap;}
