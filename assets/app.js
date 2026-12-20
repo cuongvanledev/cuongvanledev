@@ -458,7 +458,7 @@ async function loadStories() {
         if (statStories) statStories.textContent = storiesData.length;
         if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
-        renderStoryGrid(getFilteredStories());
+        renderStoryGrid(getFilteredStories()); renderContinueStrip();
         renderAudioGrid(audioStoriesData);
         renderContinueReading();
         renderContinueAudio();
@@ -1931,3 +1931,15 @@ function loadWeather() {
 loadWeather();
 
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+function renderContinueStrip(){
+  const box=document.getElementById('continueCards'); if(!box) return;
+  const items=(storiesData||[]).slice(0,5);
+  box.innerHTML=items.map(st=>{
+    const prog=JSON.parse(localStorage.getItem('reading_progress_'+st.id)||'null');
+    const chap=prog&&prog.chapter?prog.chapter:1;
+    const total=st.chapters?st.chapters.length:0;
+    const pct=total?Math.round(chap/total*100):0;
+    return `<a class="continue-card" href="#story/${st.id}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap}</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-chap,0)} chương</small></a>`;
+  }).join('');
+}
