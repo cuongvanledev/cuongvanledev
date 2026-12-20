@@ -1761,3 +1761,8 @@ header, .site-header { background:#141414 !important; }
 .group-tab-btn.active, .reading-mode-btn.active { background:#ff4a2d !important; color:#fff !important; border-color:#ff4a2d !important; }
 .btn-primary, .btn-read, #btnReadContinue, #viewReader .bottom-pagination #nextButtonBottom { background:#ff4a2d !important; color:#fff !important; border-color:#ff4a2d !important; }
 a { color:#ff6a4d; }
+
+/* Kill hero gradient, weather rain, gradient title */
+.hero, .home-hero, .weather-layer, .rain-layer, #weatherChip { background:#111 !important; }
+.hero::before, .hero::after, .home-hero::before, .home-hero::after { display:none !important; }
+h1, .hero h1, .site-title { background:none !important; -webkit-text-fill-color:#f2f2f2 !important; color:#f2f2f2 !important; }
