@@ -1967,3 +1967,5 @@ body:has(#viewReader:not(.hidden)) .bottom-tabbar{display:none !important;}
 .detail-tabs{flex-wrap:nowrap;white-space:nowrap;}
 .detail-stats div{white-space:nowrap;}
 body{background:#0a0505 !important;color:#f5f5f5 !important;}
+body{padding-bottom:0 !important;}
+main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
