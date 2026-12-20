@@ -804,7 +804,7 @@ function showStoryDetail(storyId) {
 
     storyDetailContent.innerHTML = `
         <div class="detail-card"><img class="detail-cover" src="${cover}" alt=""><h2>${currentStory.title}</h2><p>Tác giả: ${currentStory.author||''} · ${currentStory.status||''} · ${totalChapters} chương</p><div class="detail-tags">${genresTags}</div><div class="detail-stats"><div><strong>${totalChapters}</strong><span>Chương</span></div><div><strong>${currentStory.status||'Đang ra'}</strong><span>Trạng thái</span></div><div><strong>${savedIndex>=0?firstChapNum+savedIndex:'—'}</strong><span>Đang đọc</span></div></div></div>
-        <div class="detail-tabs"><span class="active">Thông tin</span><span>Danh sách chương (${totalChapters})</span></div>
+        <div class="detail-tabs"><span class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Thông tin</span><span onclick="document.querySelector('.chapter-list-wrapper').scrollIntoView({behavior:'smooth'})">Danh sách chương (${totalChapters})</span></div>
         ${currentStory.description ? `<div class="detail-desc"><h3>Mô tả:</h3><p>${currentStory.description}</p></div>` : ''}
     `;
 
