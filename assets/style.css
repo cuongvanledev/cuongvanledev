@@ -1806,3 +1806,4 @@ body.soft-theme .story-card, body.light-theme .story-card { background:#171717 !
 #softThemeBtn, .btn-theme-toggle { display:none !important; }
 body, body.theme-soft, body.light-theme { background:#0d0d0d !important; color:#f2f2f2 !important; }
 body *, body.theme-soft *, body.light-theme * { color:#e8e8e8 !important; }
+.view-section:not(.hidden), .story-card { animation:none !important; opacity:1 !important; }
