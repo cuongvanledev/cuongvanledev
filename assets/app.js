@@ -581,14 +581,13 @@ function filterByGenre(genre, btnElement) {
 }
 
 function getFilteredStories() {
-    const term = searchInput.value.toLocaleLowerCase().trim();
+    const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase(); const term = norm(searchInput.value.trim());
     const filtered = storiesData.filter(story => {
         const matchesGenre = activeGenre === 'ALL' ||
             (Array.isArray(story.genres) && story.genres.includes(activeGenre));
         const matchesSearch = `${story.title || ''} ${story.author || ''}`
-            .toLocaleLowerCase()
-            .includes(term);
-        return matchesGenre && matchesSearch;
+            .toLowerCase(); const matchesSearch2 = norm(`${story.title||''} ${story.author||''}`).includes(term);
+        return matchesGenre && matchesSearch2;
     });
 
     if (storySortMode === 'title') {
