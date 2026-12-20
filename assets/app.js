@@ -1516,13 +1516,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                 }
 
                 chapterBlock.innerHTML = `
-                    <div class="chapter-divider">
-                        <div class="chapter-kicker-top">${chapTitle}</div>
-                        <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
-                        ${chapName ? `<p class="chapter-name">${chapName}</p>` : ''}
-                        <div class="chapter-rule"></div>
-                    </div>
-                    <div class="chapter-body">${contentHTML}</div>
+                    <p class="chapter-name">${chapTitle}</p><div class="chapter-body">${contentHTML}</div>
                 `;
             }
             chaptersContainer.appendChild(chapterBlock);
