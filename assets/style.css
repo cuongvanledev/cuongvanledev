@@ -1726,3 +1726,15 @@ body.reading-mode::before, body.reading-mode::after { display: none !important; 
 #viewReader .bottom-pagination #nextButtonBottom {
     background: var(--accent); color: #fff; border-color: var(--accent);
 }
+
+/* Minimal redesign: less color, less paint, inspired by reference layout */
+body { background:#141311 !important; }
+body::before, body::after { display:none !important; }
+header, .site-header { background:#1a1917 !important; box-shadow:none !important; backdrop-filter:none !important; }
+.story-card { background:#1e1d1a !important; border:1px solid #2c2a26 !important; box-shadow:none !important; animation:none !important; }
+.story-card::before, .story-card::after { display:none !important; }
+.chapter-item, .chapter-link { background:transparent !important; border-bottom:1px solid #2a2824 !important; box-shadow:none !important; }
+.group-tab-btn { background:#22211e !important; color:#d6d0c4 !important; border:1px solid #33312c !important; box-shadow:none !important; }
+.group-tab-btn.active { background:#e8e2d4 !important; color:#1a1917 !important; }
+.btn-primary, .btn-read, #btnReadContinue { background:#e8e2d4 !important; color:#1a1917 !important; box-shadow:none !important; }
+* { text-shadow:none !important; }
