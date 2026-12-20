@@ -1781,3 +1781,12 @@ h1, .hero h1, .site-title { background:none !important; -webkit-text-fill-color:
 .section-heading h2 { color:#f2f2f2 !important; font-size:20px !important; }
 .genre-btn { background:#1c1c1c !important; color:#d8d8d8 !important; border:1px solid #2c2c2c !important; border-radius:999px !important; box-shadow:none !important; }
 .genre-btn.active { background:#ff4a2d !important; color:#fff !important; border-color:#ff4a2d !important; }
+
+/* Fix black-on-black text after redesign */
+body, #viewHome, #viewDetail, .container, .story-card, .story-detail-card { color:#f2f2f2 !important; }
+#viewHome h1, #viewHome h2, #viewHome h3, #viewDetail h1, #viewDetail h2, #viewDetail h3,
+.story-card h3, .story-card .story-title, .story-detail-card h1, .story-detail-card h2 { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+.story-card p, .story-card span, .story-card div, .story-detail-card p, .story-detail-card span, .story-detail-card div { color:#d8d8d8 !important; }
+header a, .site-header a, .logo, .brand { color:#f2f2f2 !important; }
+.search-box, .search-box input, footer { background:#1c1c1c !important; color:#f2f2f2 !important; }
+#viewDetail, #viewDetail .container, #storyDetailContent, .chapter-list-wrapper { opacity:1 !important; visibility:visible !important; }
