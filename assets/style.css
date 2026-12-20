@@ -1864,3 +1864,5 @@ header,.site-header{background:#120606 !important;border-bottom:1px solid #3a141
 #storyGrid{grid-template-columns:repeat(3,1fr) !important;gap:10px !important;}
 .continue-card{min-width:240px !important;}
 .story-card-title{font-size:13px !important;}
+body::before,body::after{display:none !important;background:none !important;}
+body{background:#0a0505 !important;}
