@@ -1858,3 +1858,9 @@ body{padding-bottom:70px;}
 .story-card-chapters{color:#ff6a4d !important;font-size:13px;margin-top:4px;}
 .continue-card{padding:12px !important;row-gap:4px !important;}
 .continue-cover{height:72px !important;}
+#navAudioHome,#navOwner,#navHome{display:none !important;}
+body{background:#0a0505 !important;}
+header,.site-header{background:#120606 !important;border-bottom:1px solid #3a1410 !important;}
+#storyGrid{grid-template-columns:repeat(3,1fr) !important;gap:10px !important;}
+.continue-card{min-width:240px !important;}
+.story-card-title{font-size:13px !important;}
