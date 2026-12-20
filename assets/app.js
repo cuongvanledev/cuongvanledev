@@ -1930,45 +1930,4 @@ function loadWeather() {
 }
 loadWeather();
 
-// PWA + iPhone voice listening with auto next chapter
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
-let tkcSpeaking=false, tkcQueue=[], tkcAutoNext=true;
-function tkcStopSpeak(){ tkcSpeaking=false; tkcQueue=[]; speechSynthesis.cancel(); const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Nghe'; }
-function tkcSpeakNext(){
-  if(!tkcQueue.length){
-    tkcSpeaking=false;
-    const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Nghe';
-    if(tkcAutoNext){ navigateReader(1); setTimeout(tkcStartSpeak,2500); }
-    return;
-  }
-  const text=tkcQueue.shift();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='vi-VN'; u.rate=1.0;
-  const savedVoice=localStorage.getItem('tkc_voice'); const voice=speechSynthesis.getVoices().find(v=>v.name===savedVoice)||speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
-  if(voice)u.voice=voice;
-  u.onend=tkcSpeakNext; u.onerror=tkcSpeakNext;
-  speechSynthesis.speak(u);
-}
-function tkcStartSpeak(){
-  const blocks=Array.from(document.querySelectorAll('.single-chapter-block p, .chapter-content-box p'));
-  const texts=blocks.map(p=>p.textContent.trim()).filter(Boolean);
-  if(!texts.length)return;
-  tkcQueue=texts; tkcSpeaking=true;
-  const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Dừng';
-  tkcSpeakNext();
-}
-document.addEventListener('click',e=>{
-  if(e.target.closest('#btnReaderListen')){ tkcSpeaking?tkcStopSpeak():tkcStartSpeak(); }
-});
-
-// Voice picker: list all system voices like Safari
-function tkcLoadVoices(){
-  const sel=document.getElementById('tkcVoiceSelect'); if(!sel)return;
-  const voices=speechSynthesis.getVoices();
-  const saved=localStorage.getItem('tkc_voice')||'';
-  sel.innerHTML='<option value="">Giọng mặc định</option>'+voices.map(v=>`<option value="${v.name}" ${v.name===saved?'selected':''}>${v.name} (${v.lang})</option>`).join('');
-}
-if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=tkcLoadVoices; }
-document.addEventListener('change',e=>{
-  if(e.target.id==='tkcVoiceSelect') localStorage.setItem('tkc_voice',e.target.value);
-});
