@@ -1976,3 +1976,5 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 .story-action-bar{max-width:760px;margin:0 auto;}
 :root{--accent:#ff4a1f;}
 .container{max-width:760px !important;margin:0 auto;}
+#viewReader{padding-bottom:24px !important;}
+.reader-chapter-nav{margin-bottom:24px !important;}
