@@ -1807,3 +1807,18 @@ body.soft-theme .story-card, body.light-theme .story-card { background:#171717 !
 body, body.theme-soft, body.light-theme { background:#0d0d0d !important; color:#f2f2f2 !important; }
 body *, body.theme-soft *, body.light-theme * { color:#e8e8e8 !important; }
 .view-section:not(.hidden), .story-card { animation:none !important; opacity:1 !important; }
+
+/* Sketch match v2 */
+.talent-badge,.talent-bar,.talent-rank,.story-system,.filter-section,.home-stats,.section-heading .catalog-controls{display:none !important;}
+#viewHome .hero-content h1{font-size:24px !important;}
+.story-card{background:#171717 !important;border-radius:14px !important;}
+.story-card *{color:#f2f2f2 !important;}
+.talent-top,.talent-tags,.talent-stats,.talent-foot{display:none !important;}
+.story-card-body{padding:10px 12px 14px !important;}
+.story-card-title{font-size:15px !important;font-weight:700 !important;line-height:1.35 !important;}
+.story-card-author{color:#9a9a9a !important;font-size:13px !important;margin-top:4px !important;}
+.section-heading{display:block !important;margin:18px 0 12px !important;}
+.section-heading h2{display:block !important;color:#fff !important;}
+#continueReading{display:block !important;}
+.logo-icon{background:#ff4a2d !important;border-radius:10px !important;width:36px !important;height:36px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:18px !important;}
+.logo-text{color:#fff !important;font-weight:800 !important;}
