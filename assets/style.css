@@ -1856,3 +1856,5 @@ body{padding-bottom:70px;}
 *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
 #continueReading{display:none !important;}
 .story-card-chapters{color:#ff6a4d !important;font-size:13px;margin-top:4px;}
+.continue-card{padding:12px !important;row-gap:4px !important;}
+.continue-cover{height:72px !important;}
