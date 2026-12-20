@@ -1766,3 +1766,18 @@ a { color:#ff6a4d; }
 .hero, .home-hero, .weather-layer, .rain-layer, #weatherChip { background:#111 !important; }
 .hero::before, .hero::after, .home-hero::before, .home-hero::after { display:none !important; }
 h1, .hero h1, .site-title { background:none !important; -webkit-text-fill-color:#f2f2f2 !important; color:#f2f2f2 !important; }
+
+/* Rebuild home like sketch */
+#viewHome .home-hero { background:#0d0d0d !important; padding:20px 16px 8px !important; text-align:left !important; }
+#viewHome .home-eyebrow, #viewHome .hero-content p, #weatherChip, .owner-hero-btn { display:none !important; }
+#viewHome .hero-content h1 { font-size:28px !important; margin:0 0 14px !important; text-align:left !important; }
+#viewHome .search-box { background:#1c1c1c !important; border:1px solid #2a2a2a !important; border-radius:999px !important; box-shadow:none !important; }
+#viewHome .home-stats { color:#9a9a9a !important; font-size:13px !important; margin-top:10px !important; }
+#viewHome .container { max-width:760px; margin:0 auto; padding:8px 16px 80px; }
+#storyGrid { display:grid !important; grid-template-columns:repeat(2,1fr) !important; gap:14px !important; }
+@media(min-width:640px){ #storyGrid{grid-template-columns:repeat(3,1fr) !important;} }
+.story-card { overflow:hidden !important; padding:0 !important; }
+.story-card img { width:100% !important; aspect-ratio:2/3 !important; object-fit:cover !important; display:block !important; }
+.section-heading h2 { color:#f2f2f2 !important; font-size:20px !important; }
+.genre-btn { background:#1c1c1c !important; color:#d8d8d8 !important; border:1px solid #2c2c2c !important; border-radius:999px !important; box-shadow:none !important; }
+.genre-btn.active { background:#ff4a2d !important; color:#fff !important; border-color:#ff4a2d !important; }
