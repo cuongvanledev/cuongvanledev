@@ -1929,3 +1929,34 @@ function loadWeather() {
     }, fallback, { timeout: 8000, maximumAge: 10 * 60 * 1000 });
 }
 loadWeather();
+
+// PWA + iPhone voice listening with auto next chapter
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+let tkcSpeaking=false, tkcQueue=[], tkcAutoNext=true;
+function tkcStopSpeak(){ tkcSpeaking=false; tkcQueue=[]; speechSynthesis.cancel(); const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Nghe'; }
+function tkcSpeakNext(){
+  if(!tkcQueue.length){
+    tkcSpeaking=false;
+    const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Nghe';
+    if(tkcAutoNext){ navigateReader(1); setTimeout(tkcStartSpeak,2500); }
+    return;
+  }
+  const text=tkcQueue.shift();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='vi-VN'; u.rate=1.0;
+  const voice=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  if(voice)u.voice=voice;
+  u.onend=tkcSpeakNext; u.onerror=tkcSpeakNext;
+  speechSynthesis.speak(u);
+}
+function tkcStartSpeak(){
+  const blocks=Array.from(document.querySelectorAll('.single-chapter-block p, .chapter-content-box p'));
+  const texts=blocks.map(p=>p.textContent.trim()).filter(Boolean);
+  if(!texts.length)return;
+  tkcQueue=texts; tkcSpeaking=true;
+  const b=document.getElementById('btnReaderListen'); if(b)b.querySelector('span').textContent='Dừng';
+  tkcSpeakNext();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#btnReaderListen')){ tkcSpeaking?tkcStopSpeak():tkcStartSpeak(); }
+});
