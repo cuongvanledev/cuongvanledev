@@ -1854,3 +1854,4 @@ body{padding-bottom:70px;}
 .continue-card small{grid-column:1/3;}
 *{scrollbar-width:none !important;}
 *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
+#continueReading{display:none !important;}

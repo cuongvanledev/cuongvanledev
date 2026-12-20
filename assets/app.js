@@ -1934,12 +1934,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 
 function renderContinueStrip(){
   const box=document.getElementById('continueCards'); if(!box) return;
-  const items=(storiesData||[]).slice(0,5);
-  box.innerHTML=items.map(st=>{
-    const prog=JSON.parse(localStorage.getItem('reading_progress_'+st.id)||'null');
-    const chap=prog&&prog.chapter?prog.chapter:1;
-    const total=st.chapters?st.chapters.length:0;
-    const pct=total?Math.round(chap/total*100):0;
-    return `<a class="continue-card" href="#story/${st.id}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap}</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-chap,0)} chương</small></a>`;
+  const items=(storiesData||[]).map(st=>({st,prog:getReadingProgress(st.id)})).filter(x=>x.prog&&x.st.chapters.includes(x.prog.chapterFile)).sort((a,b)=>(b.prog.updatedAt||0)-(a.prog.updatedAt||0)).slice(0,5);
+  const strip=box.closest('.continue-strip'); if(strip) strip.style.display=items.length?'block':'none';
+  box.innerHTML=items.map(({st,prog})=>{
+    const idx=st.chapters.indexOf(prog.chapterFile); const chap=getFirstChapNum(st)+idx; const total=st.chapters.length; const pct=total?Math.round((idx+1)/total*100):0;
+    return `<a class="continue-card" href="#read/${encodeURIComponent(st.id)}/resume/${chap}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap}</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-idx-1,0)} chương</small></a>`;
   }).join('');
 }
