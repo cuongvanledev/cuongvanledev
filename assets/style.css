@@ -1790,3 +1790,9 @@ body, #viewHome, #viewDetail, .container, .story-card, .story-detail-card { colo
 header a, .site-header a, .logo, .brand { color:#f2f2f2 !important; }
 .search-box, .search-box input, footer { background:#1c1c1c !important; color:#f2f2f2 !important; }
 #viewDetail, #viewDetail .container, #storyDetailContent, .chapter-list-wrapper { opacity:1 !important; visibility:visible !important; }
+
+/* Force visible: animations disabled must not leave opacity 0 */
+.view-section, .story-card, .story-detail-card, .chapter-list-wrapper, .continue-section, .filter-section, .section-heading { opacity:1 !important; visibility:visible !important; transform:none !important; }
+body * { -webkit-text-fill-color: inherit; }
+#viewHome *, #viewDetail * { color:#e8e8e8 !important; }
+#viewHome a, #viewDetail a { color:#ff6a4d !important; }
