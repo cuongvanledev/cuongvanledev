@@ -1969,3 +1969,4 @@ body:has(#viewReader:not(.hidden)) .bottom-tabbar{display:none !important;}
 body{background:#0a0505 !important;color:#f5f5f5 !important;}
 body{padding-bottom:0 !important;}
 main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
+.reader-content,.reader-popup{background:#141414 !important;color:#f5f5f5 !important;}

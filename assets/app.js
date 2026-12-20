@@ -1637,7 +1637,7 @@ function renderAudioPlaylist(audioFiles) {
         html += `
             <li>
                 <a class="audio-item ${activeClass}" aria-current="${idx === currentAudioIndex ? 'true' : 'false'}" href="#audio/${encodeURIComponent(currentAudioStory.id)}/${idx}">
-                    <span>🎧 ${item.title || ('Tập ' + (idx + 1))}</span>
+                    <span>🎧 ${'Tập ' + (idx + 1)}</span>
                     <span class="audio-item-sub">${idx === currentAudioIndex ? 'Đang chọn' : 'Phát ngay'}</span>
                 </a>
             </li>
@@ -1653,7 +1653,7 @@ function loadAndPlayAudioTrack(index, autoPlay = true) {
     currentAudioIndex = index;
     const track = audioFiles[index];
 
-    document.getElementById('audioCurrentTrackTitle').textContent = `Đang phát: ${track.title || ('Tập ' + (index + 1))}`;
+    document.getElementById('audioCurrentTrackTitle').textContent = `Đang phát: ${'Tập ' + (index + 1)}`;
     
     const items = document.querySelectorAll('.audio-item');
     items.forEach((el, i) => {
@@ -1686,7 +1686,7 @@ function loadAndPlayAudioTrack(index, autoPlay = true) {
         if (playPromise !== undefined) {
             playPromise.catch(error => {
                 console.log("Trình duyệt chặn tự động phát:", error);
-                document.getElementById('audioCurrentTrackTitle').textContent = `Đã tải: ${track.title || ('Tập ' + (index + 1))} (Nhấn Play để nghe)`;
+                document.getElementById('audioCurrentTrackTitle').textContent = `Đã tải: ${'Tập ' + (index + 1)} (Nhấn Play để nghe)`;
             });
         }
     }
