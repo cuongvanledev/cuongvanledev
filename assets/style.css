@@ -488,10 +488,8 @@ body.reader-theme-dark {
 
 /* Đầu chương: dòng nhỏ, CHƯƠNG N đỏ, tiêu đề serif lớn, gạch đỏ */
 .chapter-divider { text-align: left; margin: 0 0 34px; padding: 6px 0 0; }
-.chapter-kicker-top {
-    color: var(--reader-muted); font-size: 0.8rem; line-height: 1.45;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 26px;
-}
+/* Dòng kicker chứa tiêu đề đầy đủ chỉ để JS đọc tên chương, không hiển thị (tránh dup với tiêu đề lớn) */
+.chapter-kicker-top { display: none; }
 .chapter-eyebrow {
     color: var(--reader-accent); font-size: 0.82rem; font-weight: 800;
     letter-spacing: 0.32em; text-transform: uppercase; margin-bottom: 12px;

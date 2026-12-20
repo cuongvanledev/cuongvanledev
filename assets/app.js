@@ -973,7 +973,7 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
     document.getElementById('readerChapterLabel').textContent = 'Đang tải chương...';
     closeReaderSheets();
     toggleReaderMenu(false);
-    setReaderChromeVisible(true, true);
+    setReaderChromeVisible(false);
     const targetIndex = targetChapFile ? currentStory.chapters.indexOf(targetChapFile) : -1;
     currentChapterIndex = targetIndex >= 0 ? targetIndex : (pageNum - 1) * CHAPTERS_PER_PAGE;
     window.scrollTo(0, 0);
@@ -990,7 +990,7 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
 
     await fetchPageContent(storyId, pageNum, targetChapFile, false, resumeProgress, currentReaderMode === 'single');
     autoNextBlockedUntil = Date.now() + 1000;
-    setReaderChromeVisible(true, true);
+    setReaderChromeVisible(false);
     updateReaderModeOptions();
     updateChapterSelect();
     updatePaginationButtons();
