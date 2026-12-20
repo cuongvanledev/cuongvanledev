@@ -1876,3 +1876,11 @@ body{background:#0a0505 !important;}
 .best-banner span,.best-banner h3,.best-banner p{display:none !important;}
 .best-banner{min-height:180px;}
 .story-card-author{display:none !important;}
+.bottom-tabbar{background:#0d0505 !important;}
+.bottom-tabbar a{display:flex;flex-direction:column;align-items:center;font-size:18px;}
+.bottom-tabbar span{font-size:11px;}
+.search-box{border:1px solid #5a1a12 !important;background:#160808 !important;}
+.logo-icon{background:transparent !important;box-shadow:none !important;font-size:30px;}
+.continue-card{position:relative;}
+.continue-go{position:absolute;right:12px;top:34px;width:36px;height:36px;border-radius:50%;background:#e83a1e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.filter-btn{background:#e83a1e !important;color:#fff !important;border:0;border-radius:50%;width:38px;height:38px;}

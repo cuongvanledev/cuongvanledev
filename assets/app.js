@@ -1938,6 +1938,6 @@ function renderContinueStrip(){
   const strip=box.closest('.continue-strip'); if(strip) strip.style.display=items.length?'block':'none';
   box.innerHTML=items.map(({st,prog})=>{
     const idx=st.chapters.indexOf(prog.chapterFile); const chap=getFirstChapNum(st)+idx; const total=st.chapters.length; const pct=total?Math.round((idx+1)/total*100):0;
-    return `<a class="continue-card" href="#read/${encodeURIComponent(st.id)}/resume/${chap}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap}</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-idx-1,0)} chương</small></a>`;
+    return `<a class="continue-card" href="#read/${encodeURIComponent(st.id)}/resume/${chap}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap} · Đọc gần nhất</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-idx-1,0)} chương</small><b class="continue-go">›</b></a>`;
   }).join('');
 }
