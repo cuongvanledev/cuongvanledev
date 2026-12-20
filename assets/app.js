@@ -804,24 +804,9 @@ function showStoryDetail(storyId) {
     const startRoute = getReaderRoute(currentStory.id, firstChapter, currentReaderMode);
 
     storyDetailContent.innerHTML = `
-        <img src="${cover}" alt="Bìa truyện ${currentStory.title}" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
-        <div class="story-detail-info">
-            <h2>${currentStory.title}</h2>
-            <div class="story-meta-row">
-                ${currentStory.author && currentStory.author !== 'Đang cập nhật' ? `<span><strong>Tác giả:</strong> ${currentStory.author}</span>` : ''}
-                <span><strong>Trạng thái:</strong> <span style="color: var(--accent);">${currentStory.status || 'Đang cập nhật'}</span></span>
-                <span><strong>Tổng chương:</strong> ${totalChapters}</span>
-            </div>
-            <div>${genresTags}</div>
-            ${currentStory.description && currentStory.description !== 'Mô tả đang được cập nhật...' ? `<div class="story-description">${currentStory.description}</div>` : ''}
-            ${totalChapters > 0 ? `
-                <div class="story-actions">
-                    <a class="btn-read-start" href="${startRoute}">🚀 Bắt đầu đọc</a>
-                    ${savedIndex >= 0 ? `<a class="btn-secondary" href="#read/${encodeURIComponent(currentStory.id)}/resume/${firstChapNum + savedIndex}">Đọc tiếp chương ${firstChapNum + savedIndex}</a>` : ''}
-                    <button class="btn-secondary" type="button" id="shareStoryBtn">Chia sẻ</button>
-                </div>
-            ` : ''}
-        </div>
+        <div class="detail-card"><img class="detail-cover" src="${cover}" alt=""><h2>${currentStory.title}</h2><p>Tác giả: ${currentStory.author||''} · ${currentStory.status||''} · ${totalChapters} chương</p><div class="detail-tags">${genresTags}</div><div class="detail-stats"><div><strong>${totalChapters}</strong><span>Chương</span></div><div><strong>${currentStory.status||'Đang ra'}</strong><span>Trạng thái</span></div><div><strong>${savedIndex>=0?firstChapNum+savedIndex:'—'}</strong><span>Đang đọc</span></div></div></div>
+        <div class="detail-tabs"><span class="active">Thông tin</span><span>Danh sách chương (${totalChapters})</span></div>
+        ${currentStory.description ? `<div class="detail-desc"><h3>Mô tả:</h3><p>${currentStory.description}</p></div>` : ''}
     `;
 
     const shareBtn = document.getElementById('shareStoryBtn');
