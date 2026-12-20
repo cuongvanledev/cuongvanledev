@@ -1903,3 +1903,4 @@ body{background:#0a0505 !important;}
 .logo-text small{margin-top:7px !important;}
 .logo-text>span::after{bottom:-1px !important;}
 .logo-text small{margin-top:5px !important;}
+.continue-go,.continue-bar,.continue-card small{display:none !important;}
