@@ -1738,3 +1738,14 @@ header, .site-header { background:#1a1917 !important; box-shadow:none !important
 .group-tab-btn.active { background:#e8e2d4 !important; color:#1a1917 !important; }
 .btn-primary, .btn-read, #btnReadContinue { background:#e8e2d4 !important; color:#1a1917 !important; box-shadow:none !important; }
 * { text-shadow:none !important; }
+
+/* Detail page like reference: hero cover, clean chapter rows, sticky read bar */
+#viewDetail .container { max-width:760px; margin:0 auto; padding:0 16px 96px; }
+#viewDetail .story-detail-card { background:#1a1917 !important; border:none !important; border-radius:0 0 20px 20px; overflow:hidden; box-shadow:none !important; }
+#viewDetail .story-detail-card img { width:100%; max-height:340px; object-fit:cover; display:block; }
+#viewDetail .chapter-list { list-style:none; margin:0; padding:0; }
+#viewDetail .chapter-list li { border-bottom:1px solid #2a2824; }
+#viewDetail .chapter-list a { display:block; padding:16px 4px; color:#e8e2d4; text-decoration:none; font-size:16px; }
+#viewDetail .chapter-jump-form input { background:#22211e; border:1px solid #33312c; color:#e8e2d4; border-radius:999px; padding:12px 16px; }
+#viewDetail .reading-mode-btn { background:#22211e !important; color:#d6d0c4 !important; border:1px solid #33312c !important; border-radius:999px; box-shadow:none !important; }
+#viewDetail .reading-mode-btn.active { background:#e8e2d4 !important; color:#1a1917 !important; }
