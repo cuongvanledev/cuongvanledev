@@ -1904,3 +1904,5 @@ body{background:#0a0505 !important;}
 .logo-text>span::after{bottom:-1px !important;}
 .logo-text small{margin-top:5px !important;}
 .continue-go,.continue-bar,.continue-card small{display:none !important;}
+#storyGrid{display:grid !important;visibility:visible !important;opacity:1 !important;}
+.story-card{display:block !important;visibility:visible !important;opacity:1 !important;}
