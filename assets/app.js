@@ -504,7 +504,7 @@ function renderStoryGrid(stories) {
             </div>
             <div class="story-card-body">
                 <div class="story-card-title">${story.title}</div>
-                ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}
+                ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}<div class="story-card-chapters">● ${totalChaps.toLocaleString('vi-VN')} chương</div>
                 ${genresTags ? `<div class="talent-tags">${genresTags}</div>` : ''}
                 <div class="talent-stats">
                     <div><span>Số chương</span><strong>${totalChaps.toLocaleString('vi-VN')}</strong></div>
