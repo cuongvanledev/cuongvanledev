@@ -1944,7 +1944,7 @@ function tkcSpeakNext(){
   const text=tkcQueue.shift();
   const u=new SpeechSynthesisUtterance(text);
   u.lang='vi-VN'; u.rate=1.0;
-  const voice=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  const savedVoice=localStorage.getItem('tkc_voice'); const voice=speechSynthesis.getVoices().find(v=>v.name===savedVoice)||speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
   if(voice)u.voice=voice;
   u.onend=tkcSpeakNext; u.onerror=tkcSpeakNext;
   speechSynthesis.speak(u);
@@ -1959,4 +1959,16 @@ function tkcStartSpeak(){
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#btnReaderListen')){ tkcSpeaking?tkcStopSpeak():tkcStartSpeak(); }
+});
+
+// Voice picker: list all system voices like Safari
+function tkcLoadVoices(){
+  const sel=document.getElementById('tkcVoiceSelect'); if(!sel)return;
+  const voices=speechSynthesis.getVoices();
+  const saved=localStorage.getItem('tkc_voice')||'';
+  sel.innerHTML='<option value="">Giọng mặc định</option>'+voices.map(v=>`<option value="${v.name}" ${v.name===saved?'selected':''}>${v.name} (${v.lang})</option>`).join('');
+}
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=tkcLoadVoices; }
+document.addEventListener('change',e=>{
+  if(e.target.id==='tkcVoiceSelect') localStorage.setItem('tkc_voice',e.target.value);
 });
