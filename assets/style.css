@@ -1974,3 +1974,5 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 #viewAudioHome *,#viewAudioPlayer *{color:#f5f5f5 !important;}
 .bottom-tabbar{max-width:760px;margin:0 auto;left:0;right:0;}
 .story-action-bar{max-width:760px;margin:0 auto;}
+:root{--accent:#ff4a1f;}
+.container{max-width:760px !important;margin:0 auto;}
