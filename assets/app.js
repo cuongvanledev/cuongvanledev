@@ -335,7 +335,7 @@ function getFirstChapNum(story) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    document.getElementById('year').textContent = new Date().getFullYear();
+    const y=document.getElementById('year'); if(y) y.textContent=new Date().getFullYear();
     audioPlayerEl = document.getElementById('htmlAudioPlayer');
     setupEventListeners();
     setupAudioEvents();
@@ -458,7 +458,7 @@ async function loadStories() {
         if (statStories) statStories.textContent = storiesData.length;
         if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
-        renderStoryGrid(getFilteredStories());
+        renderStoryGrid(getFilteredStories()); renderContinueStrip();
         renderAudioGrid(audioStoriesData);
         renderContinueReading();
         renderContinueAudio();
@@ -504,7 +504,7 @@ function renderStoryGrid(stories) {
             </div>
             <div class="story-card-body">
                 <div class="story-card-title">${story.title}</div>
-                ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}
+                ${story.author && story.author !== 'Đang cập nhật' ? `<div class="story-card-author">${story.author}</div>` : ''}<div class="story-card-chapters">● ${totalChaps.toLocaleString('vi-VN')} chương</div>
                 ${genresTags ? `<div class="talent-tags">${genresTags}</div>` : ''}
                 <div class="talent-stats">
                     <div><span>Số chương</span><strong>${totalChaps.toLocaleString('vi-VN')}</strong></div>
@@ -581,14 +581,13 @@ function filterByGenre(genre, btnElement) {
 }
 
 function getFilteredStories() {
-    const term = searchInput.value.toLocaleLowerCase().trim();
+    const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase(); const term = norm(searchInput.value.trim());
     const filtered = storiesData.filter(story => {
         const matchesGenre = activeGenre === 'ALL' ||
             (Array.isArray(story.genres) && story.genres.includes(activeGenre));
         const matchesSearch = `${story.title || ''} ${story.author || ''}`
-            .toLocaleLowerCase()
-            .includes(term);
-        return matchesGenre && matchesSearch;
+            .toLowerCase(); const matchesSearch2 = norm(`${story.title||''} ${story.author||''}`).includes(term);
+        return matchesGenre && matchesSearch2;
     });
 
     if (storySortMode === 'title') {
@@ -724,12 +723,17 @@ function scheduleProgressSave() {
     progressSaveTimer = setTimeout(() => {
         saveReadingProgress();
         renderContinueReading();
-    }, 500);
+    }, 3000);
 }
 
 function restorePreferences() {
     const theme = localStorage.getItem('site_theme');
     if (theme === 'light') document.body.classList.add('theme-light');
+    if (localStorage.getItem('soft_theme') === 'on') {
+        document.body.classList.add('theme-soft');
+        const softBtn = document.getElementById('softThemeBtn');
+        if (softBtn) softBtn.setAttribute('aria-pressed', 'true');
+    }
     document.querySelector('.icon-theme').textContent = theme === 'light' ? '☀️' : '🌙';
 
     const savedSettings = getReadingSettings();
@@ -799,24 +803,9 @@ function showStoryDetail(storyId) {
     const startRoute = getReaderRoute(currentStory.id, firstChapter, currentReaderMode);
 
     storyDetailContent.innerHTML = `
-        <img src="${cover}" alt="Bìa truyện ${currentStory.title}" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'">
-        <div class="story-detail-info">
-            <h2>${currentStory.title}</h2>
-            <div class="story-meta-row">
-                ${currentStory.author && currentStory.author !== 'Đang cập nhật' ? `<span><strong>Tác giả:</strong> ${currentStory.author}</span>` : ''}
-                <span><strong>Trạng thái:</strong> <span style="color: var(--accent);">${currentStory.status || 'Đang cập nhật'}</span></span>
-                <span><strong>Tổng chương:</strong> ${totalChapters}</span>
-            </div>
-            <div>${genresTags}</div>
-            ${currentStory.description && currentStory.description !== 'Mô tả đang được cập nhật...' ? `<div class="story-description">${currentStory.description}</div>` : ''}
-            ${totalChapters > 0 ? `
-                <div class="story-actions">
-                    <a class="btn-read-start" href="${startRoute}">🚀 Bắt đầu đọc</a>
-                    ${savedIndex >= 0 ? `<a class="btn-secondary" href="#read/${encodeURIComponent(currentStory.id)}/resume/${firstChapNum + savedIndex}">Đọc tiếp chương ${firstChapNum + savedIndex}</a>` : ''}
-                    <button class="btn-secondary" type="button" id="shareStoryBtn">Chia sẻ</button>
-                </div>
-            ` : ''}
-        </div>
+        <div class="detail-card"><img class="detail-cover" src="${cover}" alt=""><h2>${currentStory.title}</h2><p>Tác giả: ${currentStory.author||''} · ${currentStory.status||''} · ${totalChapters} chương</p><div class="detail-tags">${genresTags}</div><div class="detail-stats"><div><strong>${totalChapters}</strong><span>Chương</span></div><div><strong>${currentStory.status||'Đang ra'}</strong><span>Trạng thái</span></div><div><strong>${savedIndex>=0?firstChapNum+savedIndex:'—'}</strong><span>Đang đọc</span></div></div></div>
+        <div class="detail-tabs"><span class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Thông tin</span><span onclick="document.querySelector('.chapter-list-wrapper').scrollIntoView({behavior:'smooth'})">Danh sách chương (${totalChapters})</span></div>
+        ${currentStory.description ? `<div class="detail-desc"><h3>Mô tả:</h3><p>${currentStory.description}</p></div>` : ''}
     `;
 
     const shareBtn = document.getElementById('shareStoryBtn');
@@ -829,8 +818,9 @@ function showStoryDetail(storyId) {
             } catch (error) { console.error('Không thể chia sẻ:', error); }
         };
     }
-    renderChapterGroups(totalChapters);
-    renderChapterListForGroup(1);
+    const startGroup = savedIndex >= 0 ? Math.floor(savedIndex / 10) + 1 : 1;
+    renderChapterGroups(totalChapters, startGroup);
+    renderChapterListForGroup(startGroup);
     updateReadingModeChoices();
     document.querySelectorAll('.reading-mode-btn').forEach(button => {
         button.onclick = () => {
@@ -899,23 +889,21 @@ function updateReadingModeChoices() {
     });
 }
 
-function renderChapterGroups(totalChapters) {
+function renderChapterGroups(totalChapters, activePage = 1) {
     const groupContainer = document.getElementById('chapterGroupContainer');
     groupContainer.classList.remove('hidden');
-    if (totalChapters <= CHAPTERS_PER_PAGE) {
+    const GROUP_SIZE = 10;
+    if (totalChapters <= GROUP_SIZE) {
         groupContainer.innerHTML = '';
         return;
     }
-
-    const totalPages = Math.ceil(totalChapters / CHAPTERS_PER_PAGE);
+    const totalPages = Math.ceil(totalChapters / GROUP_SIZE);
     const firstChapNum = getFirstChapNum(currentStory);
     let html = '';
-
     for (let p = 1; p <= totalPages; p++) {
-        const startNum = (p - 1) * CHAPTERS_PER_PAGE + firstChapNum;
-        const endNum = Math.min(p * CHAPTERS_PER_PAGE, totalChapters) + firstChapNum - 1;
-        const label = startNum === endNum ? `Chương ${startNum}` : `${startNum}-${endNum}`;
-        html += `<button class="group-tab-btn ${p === 1 ? 'active' : ''}" type="button" aria-pressed="${p === 1}" onclick="switchChapterGroup(${p})">${label}</button>`;
+        const startNum = (p - 1) * GROUP_SIZE + firstChapNum;
+        const endNum = Math.min(p * GROUP_SIZE, totalChapters) + firstChapNum - 1;
+        html += `<button class="group-tab-btn ${p === activePage ? 'active' : ''}" type="button" aria-pressed="${p === activePage}" onclick="switchChapterGroup(${p})">${startNum}-${endNum}</button>`;
     }
     groupContainer.innerHTML = html;
 }
@@ -938,8 +926,8 @@ function renderChapterListForGroup(pageNum) {
     }
 
     const firstChapNum = getFirstChapNum(currentStory);
-    const startIndex = (pageNum - 1) * CHAPTERS_PER_PAGE;
-    const endIndex = Math.min(startIndex + CHAPTERS_PER_PAGE, totalChapters);
+    const startIndex = (pageNum - 1) * 10;
+    const endIndex = Math.min(startIndex + 10, totalChapters);
     const pageFiles = currentStory.chapters.slice(startIndex, endIndex);
 
     let listHTML = '';
@@ -969,7 +957,7 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
     document.getElementById('readerChapterLabel').textContent = 'Đang tải chương...';
     closeReaderSheets();
     toggleReaderMenu(false);
-    setReaderChromeVisible(true, true);
+    setReaderChromeVisible(false);
     const targetIndex = targetChapFile ? currentStory.chapters.indexOf(targetChapFile) : -1;
     currentChapterIndex = targetIndex >= 0 ? targetIndex : (pageNum - 1) * CHAPTERS_PER_PAGE;
     window.scrollTo(0, 0);
@@ -986,7 +974,7 @@ async function showReader(storyId, pageNum = 1, targetChapFile = null, resumePro
 
     await fetchPageContent(storyId, pageNum, targetChapFile, false, resumeProgress, currentReaderMode === 'single');
     autoNextBlockedUntil = Date.now() + 1000;
-    setReaderChromeVisible(true, true);
+    setReaderChromeVisible(false);
     updateReaderModeOptions();
     updateChapterSelect();
     updatePaginationButtons();
@@ -1501,7 +1489,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
             const globalChapIndex = startIndex + idx + firstChapNum;
             const chapFile = pageChapFiles[idx];
 
-            const chapterBlock = document.createElement('article');
+            const chapterBlock = document.createElement('section');
             chapterBlock.className = 'single-chapter-block';
             chapterBlock.id = `chap-${chapFile.replace(/[^a-zA-Z0-9]/g, '-')}`;
             chapterBlock.dataset.chapterFile = chapFile;
@@ -1528,13 +1516,7 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                 }
 
                 chapterBlock.innerHTML = `
-                    <div class="chapter-divider">
-                        <div class="chapter-kicker-top">${chapTitle}</div>
-                        <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
-                        ${chapName ? `<h3>${chapName}</h3>` : ''}
-                        <div class="chapter-rule"></div>
-                    </div>
-                    <div class="chapter-body">${contentHTML}</div>
+                    <p class="chapter-name">${chapTitle}</p><div class="chapter-body">${contentHTML}</div>
                 `;
             }
             chaptersContainer.appendChild(chapterBlock);
@@ -1649,7 +1631,7 @@ function renderAudioPlaylist(audioFiles) {
         html += `
             <li>
                 <a class="audio-item ${activeClass}" aria-current="${idx === currentAudioIndex ? 'true' : 'false'}" href="#audio/${encodeURIComponent(currentAudioStory.id)}/${idx}">
-                    <span>🎧 ${item.title || ('Tập ' + (idx + 1))}</span>
+                    <span>🎧 ${'Tập ' + (idx + 1)}</span>
                     <span class="audio-item-sub">${idx === currentAudioIndex ? 'Đang chọn' : 'Phát ngay'}</span>
                 </a>
             </li>
@@ -1665,7 +1647,7 @@ function loadAndPlayAudioTrack(index, autoPlay = true) {
     currentAudioIndex = index;
     const track = audioFiles[index];
 
-    document.getElementById('audioCurrentTrackTitle').textContent = `Đang phát: ${track.title || ('Tập ' + (index + 1))}`;
+    document.getElementById('audioCurrentTrackTitle').textContent = `Đang phát: ${'Tập ' + (index + 1)}`;
     
     const items = document.querySelectorAll('.audio-item');
     items.forEach((el, i) => {
@@ -1698,7 +1680,7 @@ function loadAndPlayAudioTrack(index, autoPlay = true) {
         if (playPromise !== undefined) {
             playPromise.catch(error => {
                 console.log("Trình duyệt chặn tự động phát:", error);
-                document.getElementById('audioCurrentTrackTitle').textContent = `Đã tải: ${track.title || ('Tập ' + (index + 1))} (Nhấn Play để nghe)`;
+                document.getElementById('audioCurrentTrackTitle').textContent = `Đã tải: ${'Tập ' + (index + 1)} (Nhấn Play để nghe)`;
             });
         }
     }
@@ -1813,6 +1795,14 @@ function setupEventListeners() {
         renderStoryGrid(getFilteredStories());
     });
 
+    const softThemeBtn = document.getElementById('softThemeBtn');
+    if (softThemeBtn) {
+        softThemeBtn.onclick = () => {
+            const on = document.body.classList.toggle('theme-soft');
+            softThemeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            localStorage.setItem('soft_theme', on ? 'on' : 'off');
+        };
+    }
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     themeToggleBtn.onclick = () => {
         document.body.classList.toggle('theme-light');
@@ -1917,3 +1907,15 @@ function loadWeather() {
     }, fallback, { timeout: 8000, maximumAge: 10 * 60 * 1000 });
 }
 loadWeather();
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+function renderContinueStrip(){
+  const box=document.getElementById('continueCards'); if(!box) return;
+  const items=(storiesData||[]).map(st=>({st,prog:getReadingProgress(st.id)})).filter(x=>x.prog&&x.st.chapters.includes(x.prog.chapterFile)).sort((a,b)=>(b.prog.updatedAt||0)-(a.prog.updatedAt||0)).slice(0,5);
+  const strip=box.closest('.continue-strip'); if(strip) strip.style.display=items.length?'block':'none';
+  box.innerHTML=items.map(({st,prog})=>{
+    const idx=st.chapters.indexOf(prog.chapterFile); const chap=getFirstChapNum(st)+idx; const total=st.chapters.length; const pct=total?Math.round((idx+1)/total*100):0;
+    return `<a class="continue-card" href="#read/${encodeURIComponent(st.id)}/resume/${chap}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap} · Đọc gần nhất</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-idx-1,0)} chương</small><b class="continue-go">›</b></a>`;
+  }).join('');
+}

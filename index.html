@@ -6,36 +6,35 @@
     <title>Tàng Kinh Các · Thư viện truyện cá nhân</title>
     <meta name="description" content="Tàng Kinh Các - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261219y">
+    <link rel="stylesheet" href="./assets/style.css?v=20261220bd">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
+<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tàng Kinh Các"><meta name="theme-color" content="#1c1917"></head>
 <body class="theme-dark reader-theme-dark">
     <div class="bg-cosmos" aria-hidden="true">
-        <div class="bg-galaxy"></div>
-        <span class="bg-shooting bg-shooting-1"></span>
-        <span class="bg-shooting bg-shooting-2"></span>
-        <span class="bg-shooting bg-shooting-3"></span>
     </div>
-    <div class="weather-layer" aria-hidden="true"></div>
+    
 
     <!-- HEADER TOP -->
     <header class="site-header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <span class="logo-icon">✦</span>
-                <span class="logo-text">Tàng Kinh Các</span>
+                <span class="logo-icon">📖</span>
+                <span class="logo-text"><span>Tàng Kinh <em>Các</em></span><small>KHO TRUYỆN CHỮ VIỆT</small></span>
             </a>
             
             <nav class="nav-links">
                 <a href="#home" class="nav-home-link active" id="navHome">Trang Chủ</a>
                 <a href="#audio-home" class="nav-home-link" id="navAudioHome">🎧 Kho Audio</a>
-                <a href="#owner" class="nav-home-link" id="navOwner">✦ Ký Chủ</a>
+                <a href="#owner" class="nav-home-link" id="navOwner">◉<span>Tài khoản</span></a>
                 <button id="themeToggleBtn" class="btn-theme-toggle" type="button" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
                     <span class="icon-theme">🌙</span>
                 </button>
-            </nav>
+                <button id="softThemeBtn" class="btn-theme-toggle" type="button" aria-label="Bật/tắt giao diện dịu nhẹ" title="Giao diện dịu nhẹ" aria-pressed="false">
+                    <span>🍃</span>
+                </button>
+            </nav><div class="header-actions"><button aria-label="Tìm kiếm" onclick="document.getElementById('searchInput').focus()">⌕</button><button aria-label="Menu" onclick="location.hash='#owner'">⚙</button></div>
         </div>
     </header>
 
@@ -48,19 +47,19 @@
                 <p>Nơi lưu giữ các bộ truyện đang tu luyện. Mỗi bộ là một thẻ thiên phú, càng nhiều chương càng cao hạng.</p>
                 <div class="search-box">
                     <span class="search-icon">⌕</span>
-                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm tên truyện, tác giả...">
+                    <input type="search" id="searchInput" aria-label="Tìm truyện theo tên hoặc tác giả" placeholder="Tìm truyện, tác giả..."><button class="filter-btn" onclick="document.getElementById('storyGrid').scrollIntoView({behavior:'smooth'})" aria-label="Lọc">☰</button>
                 </div>
                 <div class="home-stats">
                     <span><strong id="homeStatStories">–</strong> bộ truyện</span>
                     <span><strong id="homeStatChapters">–</strong> chương</span>
-                    <span id="weatherChip" class="weather-chip hidden"></span>
+                    
                     <a href="#owner" class="owner-hero-btn">✦ Bảng ký chủ</a>
                 </div>
             </div>
         </div>
 
         <div class="container">
-            <section id="continueReading" class="continue-section hidden" aria-label="Đọc tiếp"></section>
+            <section class="best-banner" onclick="document.getElementById('storyGrid').scrollIntoView({behavior:'smooth'})"><span>TUYỂN TẬP</span><h3>Tiên Hiệp — Nơi hội tụ những bộ truyện hot</h3><p>Những bộ đang đọc dở và mới cập nhật</p></section><section class="continue-strip"><h2>Đọc tiếp</h2><div class="continue-cards" id="continueCards"></div></section><section id="continueReading" class="continue-section hidden" aria-label="Đọc tiếp"></section>
 
             <div class="filter-section">
                 <div class="filter-header">Thể loại</div>
@@ -70,7 +69,7 @@
             </div>
 
             <div class="section-heading">
-                <h2>◈ Thẻ Thiên Phú</h2>
+                <h2>Mới cập nhật</h2>
                 <div class="catalog-controls">
                     <label class="sr-only" for="storySort">Sắp xếp truyện</label>
                     <select id="storySort" class="sort-select">
@@ -135,7 +134,7 @@
                     <button class="reading-mode-btn" type="button" data-reading-mode="single" aria-pressed="false">Đọc từng chương</button>
                 </div>
                 <div id="chapterGroupContainer" class="chapter-group-tabs"></div>
-                <ul id="chapterList" class="chapter-list"></ul>
+                <ul id="chapterList" class="chapter-list"></ul><div class="story-action-bar"><button onclick="alert('Đang chuẩn bị tải truyện')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg> Tải truyện</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);alert('Đã sao chép liên kết')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg> Chia sẻ</button><button class="read-btn" onclick="location.hash='#read/'+location.hash.split('/')[1]+'/1'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/></svg> Đọc truyện</button></div>
             </div>
         </div>
     </section>
@@ -170,7 +169,7 @@
 
         <!-- Thẻ điều khiển dưới: hiện khi chạm vào trang -->
         <div class="reader-bottom-card" id="readerBottomCard">
-            <div class="reader-card-chapter" id="readerChapterLabel">Đang tải chương...</div>
+            <div class="reader-card-chapter" id="readerChapterLabel" style="display:none">Đang tải chương...</div>
             <div class="reader-card-nav">
                 <button id="miniPrevChapter" class="reader-nav-circle" type="button" aria-label="Chương trước" title="Chương trước">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -308,7 +307,7 @@
 
         <!-- Thanh trạng thái nhỏ khi ẩn điều khiển -->
         <div class="reader-statusbar" id="readerStatusbar" aria-hidden="true">
-            <span id="readerClock">--:--</span>
+            <span id="readerClock" style="display:none">--:--</span>
             <span id="readerPercent">0%</span>
         </div>
 
@@ -329,7 +328,7 @@
             </div>
             <div id="error" class="error-box hidden"></div>
 
-            <section id="chapters" class="chapter-content-box"></section>
+            <article id="chapters" class="chapter-content-box"></article>
 
             <nav class="pagination-bar bottom-pagination">
                 <button id="prevButtonBottom" class="btn-page" type="button">← Phần trước</button>
@@ -364,12 +363,7 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="site-footer">
-        <div class="container">
-            <p>© <span id="year"></span> <strong>Tàng Kinh Các</strong>. Nền tảng đọc truyện chữ & nghe audio độc lập.</p>
-        </div>
-    </footer>
 
-    <script src="./assets/app.js?v=20261219y"></script>
-</body>
+    <script src="./assets/app.js?v=20261220bd"></script>
+<nav class="bottom-tabbar"><a href="#home" class="active">⌂<span>Trang chủ</span></a><a href="#audio-home">🎧<span>Audio</span></a><a href="#owner">◉<span>Tài khoản</span></a></nav><script>function updNav(){document.querySelectorAll(".bottom-tabbar a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")===location.hash||(!location.hash&&a.textContent.includes("Trang chủ"))))}addEventListener("hashchange",updNav);updNav();</script><script>function geminiOwner(){var e=document.getElementById("ownerProfile");if(!e||location.hash!=="#owner")return;e.innerHTML=`<article class="sys-sheet"><header class="sys-head"><h2 class="sys-title">✦ HỆ THỐNG <span class="sys-pill">Ký chủ đã liên kết</span></h2><p class="sys-meta">THIÊN CƠ BẤT KHẢ TIẾT LỘ · ID: 000001</p></header><section class="host-strip"><div class="host-avatar">✦</div><div><h3 class="host-name">Lê Văn Cường</h3><p class="host-realm">Không thể dò xét</p><p class="host-title">Lập trình viên · Người tu luyện công nghệ</p><p class="host-sub">Đang ẩn mình tu luyện · Sở thích: Đọc truyện</p><div class="exp-line"><div class="exp-fill" style="width:22%"></div></div></div></section><section class="stats-strip"><div class="stat-cell"><span class="stat-k">Sinh lực</span><strong class="stat-v">∞</strong></div><div class="stat-cell"><span class="stat-k">Pháp lực</span><strong class="stat-v">∞</strong></div><div class="stat-cell"><span class="stat-k">Thần thức</span><strong class="stat-v">∞</strong></div><div class="stat-cell"><span class="stat-k">Thọ nguyên</span><strong class="stat-v gold">Vĩnh sinh</strong></div></section><section class="seal-strip"><h3 class="seal-title">Thuộc tính bị phong ấn</h3><dl><div class="seal-row"><dt>Khí vận</dt><dd>???</dd></div><div class="seal-row"><dt>Huyết mạch</dt><dd>Chưa thức tỉnh</dd></div><div class="seal-row"><dt>Nguồn gốc hệ thống</dt><dd>Quyền hạn không đủ</dd></div></dl></section></article>`}addEventListener("hashchange",()=>setTimeout(geminiOwner,100));setTimeout(geminiOwner,500);</script></body>
 </html>
