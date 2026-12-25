@@ -250,20 +250,27 @@ const readerTopTitle = document.getElementById('readerTopTitle');
 function cleanChapterTitle(title, fallback) {
     const cleaned = String(title || '')
         .replace(/^\s*[#>*\-]+\s*/, '')
-        .replace(/\s+—\s+/g, ' – ')
+        .replace(/\s+—\s+/g, ', ')
         .replace(/\s+/g, ' ')
         .trim();
     return cleaned || fallback;
 }
 
 function cleanChapterText(text) {
-    return String(text || '')
-        .replace(/—+\s*$/gm, '…')
-        .replace(/(:\s*)—(\s)/g, '$1–$2')
-        .replace(/([.!?…]\s+)—(\s)/g, '$1–$2')
-        .replace(/^(\s*)—(\s)/gm, '$1–$2')
+    let t = String(text || '').trim();
+    const wrapQuote = (q) => {
+        q = q.trim();
+        if (!q || q.startsWith('“')) return q;
+        return '“' + q.replace(/”$/, '') + '”';
+    };
+    if (/^[—–]\s*/.test(t)) return wrapQuote(t.replace(/^[—–]\s*/, ''));
+    t = t.replace(/(:\s*)[—–]\s*([^.!?…]+[.!?…]?)/g, (m, a, b) => a + wrapQuote(b));
+    t = t.replace(/([.!?…]\s+)[—–]\s*([^.!?…]+[.!?…]?)/g, (m, a, b) => a + wrapQuote(b));
+    return t
+        .replace(/—+\s*$/g, '…')
         .replace(/\s+—\s+/g, ', ')
-        .replace(/—/g, '–');
+        .replace(/([\p{L}])—([\p{L}])/gu, '$1, $2')
+        .replace(/—/g, ', ');
 }
 
 function getChapterNumberFromRoute(story, value) {
