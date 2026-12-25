@@ -278,11 +278,12 @@
     }
 
     body:has(#viewHome:not(.hidden)) .bottom-tabbar {
-        max-width: 520px;
-        margin: 0 auto;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        left: 0;
+        right: 0;
+        transform: none;
         height: 62px;
         border: 0;
         border-top: 1px solid #2a1714;
@@ -306,3 +307,6 @@
         stroke-linejoin: round;
     }
 }
+
+body:has(#viewHome:not(.hidden)) .bottom-tabbar a{color:#8a8a8a !important;}
+body:has(#viewHome:not(.hidden)) .bottom-tabbar a.active{color:#ff4a2d !important;}

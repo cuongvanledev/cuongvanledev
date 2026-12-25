@@ -1983,7 +1983,7 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 .reader-content,.reader-popup{background:#141414 !important;color:#f5f5f5 !important;}
 #viewAudioHome,#viewAudioPlayer,#viewOwner{background:#0a0505 !important;color:#f5f5f5 !important;}
 #viewAudioHome *,#viewAudioPlayer *{color:#f5f5f5 !important;}
-.bottom-tabbar{max-width:760px;margin:0 auto;left:0;right:0;}
+.bottom-tabbar{max-width:none;width:100%;margin:0;left:0;right:0;}
 .story-action-bar{max-width:760px;margin:0 auto;}
 :root{--accent:#ff4a1f;}
 .container{max-width:760px !important;margin:0 auto;}
@@ -2699,3 +2699,16 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
     font-size: 14px;
     line-height: 1.75;
 }
+
+/* Tab bar đính sát đáy full-width */
+.bottom-tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;transform:none;border-radius:0;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+
+/* Tab đang đứng sáng đỏ cam */
+.bottom-tabbar a{color:#8a8a8a !important;}
+.bottom-tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.bottom-tabbar a.active{color:#ff4a2d !important;font-weight:700;}
+
+body .bottom-tabbar a{color:#8a8a8a !important;}
+body .bottom-tabbar a.active,body .bottom-tabbar a.active span{color:#ff4a2d !important;}
+body .bottom-tabbar a.active svg{stroke:#ff4a2d !important;}
