@@ -1576,7 +1576,13 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                 }
 
                 chapterBlock.innerHTML = `
-                    <p class="chapter-name">${chapTitle}</p><div class="chapter-body">${contentHTML}</div>
+                    <div class="chapter-divider">
+                        <div class="chapter-kicker-top">${chapTitle}</div>
+                        <div class="chapter-eyebrow">Chương ${chapNumLabel}</div>
+                        <h3>${chapName || chapTitle}</h3>
+                        <div class="chapter-rule"></div>
+                    </div>
+                    <div class="chapter-body">${contentHTML}</div>
                 `;
             }
             chaptersContainer.appendChild(chapterBlock);
@@ -1851,16 +1857,6 @@ function setupEventListeners() {
             searchInput.dispatchEvent(new Event('input', { bubbles: true }));
         });
     }
-    const mobileFilterBtn = document.getElementById('mobileFilterBtn');
-    const filterSection = document.querySelector('#viewHome .filter-section');
-    if (mobileFilterBtn && filterSection) {
-        mobileFilterBtn.addEventListener('click', () => {
-            filterSection.classList.toggle('mobile-filter-open');
-            if (filterSection.classList.contains('mobile-filter-open')) {
-                filterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    }
 
     searchAudioInput.addEventListener('input', (e) => {
         const term = e.target.value.toLocaleLowerCase().trim();
@@ -1931,3 +1927,13 @@ function renderContinueStrip(){
   }).join('');
 }
 
+const ownerProfileObserver = new MutationObserver(() => {
+  const el = document.getElementById('ownerProfile');
+  if (el && el.dataset.rendered === 'owner-v2' && !el.querySelector('.character-profile')) {
+    renderOwnerProfile();
+  }
+});
+const ownerProfileRoot = document.getElementById('ownerProfile');
+if (ownerProfileRoot) {
+  ownerProfileObserver.observe(ownerProfileRoot, { childList: true, subtree: true });
+}

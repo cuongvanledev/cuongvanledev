@@ -50,8 +50,8 @@
                         <svg viewBox="0 0 48 48">
                             <path d="M5 12.5c7-2.2 13-1.1 19 3v24c-6-4-12-5-19-2.8z"/>
                             <path d="M43 12.5c-7-2.2-13-1.1-19 3v24c6-4 12-5 19-2.8z"/>
-                            <path class="book-page" d="M8 16c5.5-1.2 10.5-.2 15 3v17.5c-4.5-2.8-9.5-3.5-15-2z"/>
-                            <path class="book-page" d="M40 16c-5.5-1.2-10.5-.2-15 3v17.5c4.5-2.8 9.5-3.5 15-2z"/>
+                            <path d="M8 16c5.5-1.2 10.5-.2 15 3v17.5c-4.5-2.8-9.5-3.5-15-2z"/>
+                            <path d="M40 16c-5.5-1.2-10.5-.2-15 3v17.5c4.5-2.8 9.5-3.5 15-2z"/>
                         </svg>
                     </div>
                     <div>
@@ -63,7 +63,7 @@
                     <button type="button" aria-label="Tìm kiếm" onclick="document.getElementById('mobileSearchInput')?.focus()">
                         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
                     </button>
-                    <button type="button" aria-label="Menu" onclick="location.href='./nhan-vat.html.html'">
+                    <button type="button" aria-label="Menu">
                         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
                 </div>
@@ -71,7 +71,7 @@
             <div class="mobile-home-search">
                 <span aria-hidden="true">⌕</span>
                 <input id="mobileSearchInput" type="search" placeholder="Tìm truyện, tác giả...">
-                <button type="button" id="mobileFilterBtn" aria-label="Lọc">☰</button>
+                <button type="button" aria-label="Lọc" onclick="document.querySelector('.filter-section')?.scrollIntoView({behavior:'smooth'})">☰</button>
             </div>
         </div>
         <div class="hero-banner home-hero">
@@ -431,7 +431,7 @@
     <a href="#audio-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Tủ sách</span></a>
     <a href="./nhan-vat.html.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Hồ sơ</span></a>
 </nav>
-<script src="./assets/app.js?v=20261226icons3"></script>
+<script src="./assets/app.js?v=20261226readerule1"></script>
 <script>function updNav(){document.querySelectorAll('.bottom-tabbar a').forEach(a=>a.classList.toggle('active',(a.getAttribute('href')===location.hash)||(!location.hash&&a.getAttribute('href')==='#home')))}addEventListener('hashchange',updNav);updNav();</script>
 </body>
 </html>
