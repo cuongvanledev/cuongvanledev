@@ -310,3 +310,7 @@
 
 body:has(#viewHome:not(.hidden)) .bottom-tabbar a{color:#8a8a8a !important;}
 body:has(#viewHome:not(.hidden)) .bottom-tabbar a.active{color:#ff4a2d !important;}
+
+    .mobile-featured-actions a{gap:8px;color:#fff !important;}
+    .mobile-featured-actions a svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+    .mobile-featured-actions a span{color:#fff !important;}
