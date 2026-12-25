@@ -6,14 +6,15 @@
     <title>Tàng Kinh Các · Thư viện truyện cá nhân</title>
     <meta name="description" content="Tàng Kinh Các - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261226continue2">
+    <link rel="stylesheet" href="./assets/style.css?v=20261226boot1">
     <link rel="stylesheet" href="./assets/owner-profile.css?v=20261226">
     <link rel="stylesheet" href="./assets/story-detail.css?v=20261226icons2">
     <link rel="stylesheet" href="./assets/home-prototype.css?v=20261226font1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tàng Kinh Các"><meta name="theme-color" content="#1c1917"></head>
+<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tàng Kinh Các"><meta name="theme-color" content="#1c1917"><script>if(location.hash&&location.hash!=="#home")document.documentElement.classList.add("booting");</script>
+</head>
 <body class="theme-dark reader-theme-dark">
     <div class="bg-cosmos" aria-hidden="true">
     </div>
@@ -430,7 +431,7 @@
     <a href="#audio-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Tủ sách</span></a>
     <a href="./nhan-vat.html.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Hồ sơ</span></a>
 </nav>
-<script src="./assets/app.js?v=20261226continue1"></script>
+<script src="./assets/app.js?v=20261226boot1"></script>
 <script>function updNav(){var h=location.hash;document.querySelectorAll('.bottom-tabbar a').forEach(function(a){var href=a.getAttribute('href');var on=(href==='#home'&&(!h||h==='#home'))||(href==='#audio-home'&&(h==='#audio-home'||h.indexOf('#audio/')===0))||(href.indexOf('nhan-vat')>-1&&h==='#owner');a.classList.toggle('active',on)})}addEventListener('hashchange',updNav);updNav();</script>
 </body>
 </html>

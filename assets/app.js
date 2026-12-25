@@ -304,6 +304,7 @@ window.addEventListener('hashchange', handleRouting);
 
 let lastRouteOrder = 0;
 function handleRouting() {
+    document.documentElement.classList.remove('booting');
     const hash = window.location.hash.replace('#', '') || 'home';
     const parts = hash.split('/');
     const routeOrder = { home: 0, owner: 1, 'audio-home': 2, story: 3, read: 4, audio: 5 }[parts[0]] ?? 0;
