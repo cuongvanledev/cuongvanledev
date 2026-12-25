@@ -18,6 +18,14 @@
     #viewHome .section-heading {
         display: none !important;
     }
+    #viewHome .filter-section.mobile-filter-open {
+        display: block !important;
+        margin: 14px 0 0;
+        padding: 12px;
+        border: 1px solid #30201d;
+        border-radius: 12px;
+        background: #120a09;
+    }
     #viewHome {
         padding-bottom: 76px;
         background: #090606;
@@ -66,25 +74,42 @@
         stroke-width: 1.1;
         stroke-linejoin: round;
     }
+    .mobile-brand-mark svg .book-page {
+        fill: #090606;
+        stroke: #090606;
+    }
     .mobile-home-greeting span,
     .mobile-home-greeting strong {
         display: block;
     }
     .mobile-home-greeting span {
-        margin-top: 3px;
+        margin-top: 9px;
         color: #b8aaa6;
         font-size: 7px;
         letter-spacing: .18em;
     }
     .mobile-home-greeting strong {
+        position: relative;
+        width: fit-content;
         color: #fff;
         font-family: Georgia, serif;
         font-size: 22px;
         line-height: 1.1;
+        padding-bottom: 0;
     }
     .mobile-home-greeting strong em {
-        color: #cf3525;
+        color: #cf3525 !important;
+        -webkit-text-fill-color: #cf3525 !important;
         font-style: normal;
+    }
+    .mobile-home-greeting strong::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: calc(100% + 4px);
+        width: 74px;
+        height: 2px;
+        background: #cf3525;
     }
     .mobile-home-actions {
         display: flex;
