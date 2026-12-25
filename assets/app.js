@@ -307,9 +307,20 @@ const readerTopTitle = document.getElementById('readerTopTitle');
 function cleanChapterTitle(title, fallback) {
     const cleaned = String(title || '')
         .replace(/^\s*[#>*\-]+\s*/, '')
+        .replace(/\s+—\s+/g, ' – ')
         .replace(/\s+/g, ' ')
         .trim();
     return cleaned || fallback;
+}
+
+function cleanChapterText(text) {
+    return String(text || '')
+        .replace(/—+\s*$/gm, '…')
+        .replace(/(:\s*)—(\s)/g, '$1–$2')
+        .replace(/([.!?…]\s+)—(\s)/g, '$1–$2')
+        .replace(/^(\s*)—(\s)/gm, '$1–$2')
+        .replace(/\s+—\s+/g, ', ')
+        .replace(/—/g, '–');
 }
 
 function getChapterNumberFromRoute(story, value) {
@@ -1510,9 +1521,9 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
                 const chapName = titleMatch ? titleMatch[2].trim() : chapTitle;
                 let contentHTML = '';
                 if (Array.isArray(data.content)) {
-                    contentHTML = data.content.map(p => `<p>${String(p).replace(/\n/g, '<br>')}</p>`).join('');
+                    contentHTML = data.content.map(p => `<p>${cleanChapterText(p).replace(/\n/g, '<br>')}</p>`).join('');
                 } else if (data.content) {
-                    contentHTML = `<p>${String(data.content).replace(/\n/g, '<br>')}</p>`;
+                    contentHTML = `<p>${cleanChapterText(data.content).replace(/\n/g, '<br>')}</p>`;
                 }
 
                 chapterBlock.innerHTML = `
