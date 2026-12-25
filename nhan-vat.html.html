@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lê Văn Cường · Hồ sơ nhân vật</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ================= TOKENS ================= */
+  :root {
+    --ink: #0a090b;
+    --panel: #100f12;
+    --panel-2: #0d0c0f;
+    --line: rgba(205, 190, 170, .11);
+    --line-2: rgba(205, 190, 170, .06);
+
+    --crimson: #b3232b;
+    --crimson-hi: #e04b4b;
+    --crimson-soft: #f09999;
+    --gold: #c2a06a;
+    --cyan: #8fd3d1;
+    --white-ink: #e8e2d8;
+
+    --text: #cdc5ba;
+    --text-hi: #f2ece3;
+    --text-dim: #948a80;
+    --text-faint: #6b625b;
+
+    --display: "Playfair Display", "Times New Roman", Georgia, serif;
+    --sans: "Be Vietnam Pro", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 560px at 50% -220px, rgba(46, 90, 96, .20), transparent 72%),
+      var(--ink);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  img { display: block; max-width: 100%; }
+  ::selection { background: rgba(143, 211, 209, .3); color: #fff; }
+  :focus-visible { outline: 1px solid var(--cyan); outline-offset: 3px; }
+
+  /* ================= TOP BAR ================= */
+  .bar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10, 9, 11, .84);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .bar-in {
+    display: flex; align-items: center; gap: 16px;
+    max-width: 1120px; margin: 0 auto; padding: 0 26px; height: 54px;
+  }
+  .mark {
+    display: grid; place-items: center; flex: none;
+    width: 26px; height: 26px; border: 1px solid rgba(143, 211, 209, .38);
+    border-radius: 2px; font-family: var(--display); font-size: 14px;
+    font-weight: 600; color: var(--cyan);
+  }
+  .bar-title {
+    font-family: var(--display); font-size: 15.5px; font-weight: 600;
+    letter-spacing: .04em; color: var(--text-hi); white-space: nowrap;
+  }
+  .bar-nav { display: flex; gap: 20px; margin-left: auto; }
+  .bar-nav a {
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: var(--text-faint); text-decoration: none; white-space: nowrap;
+    transition: color .25s;
+  }
+  .bar-nav a:hover { color: var(--cyan); }
+
+  /* ================= SHELL ================= */
+  .shell { max-width: 1120px; margin: 0 auto; padding: 0 26px 70px; }
+
+  /* ================= HERO ================= */
+  .hero {
+    position: relative; margin-top: 26px;
+    border: 1px solid var(--line); border-radius: 2px;
+    overflow: hidden; background: var(--panel);
+  }
+  .hero-bg { position: relative; height: 190px; background: #0c0b0e; }
+  .hero-bg img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.05) brightness(.8); opacity: .5;
+  }
+  .hero-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(560px 240px at 22% 8%, rgba(120, 200, 200, .14), transparent 70%),
+      linear-gradient(to top, var(--panel) 5%, rgba(16, 15, 18, .5) 58%, rgba(10, 9, 11, .3));
+  }
+  .seal {
+    position: absolute; top: 16px; right: 18px; z-index: 3;
+    display: grid; place-items: center;
+    width: 44px; height: 44px;
+    border: 1px solid rgba(143, 211, 209, .45); border-radius: 2px;
+    transform: rotate(-7deg);
+    font-family: var(--display); font-size: 19px; font-weight: 600; line-height: 1;
+    color: rgba(180, 230, 228, .85);
+    background: rgba(10, 9, 11, .25);
+  }
+  .seal::before {
+    content: ""; position: absolute; inset: 3px;
+    border: 1px solid rgba(143, 211, 209, .22); border-radius: 1px;
+  }
+
+  .hero-body {
+    position: relative; z-index: 2;
+    padding: 0 34px 26px; margin-top: -58px;
+    display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap;
+  }
+
+  /* ---- AVATAR BÍ ẨN ---- */
+  .portrait {
+    position: relative; flex: none;
+    width: 112px; height: 112px; border-radius: 2px;
+    border: 1px solid rgba(143, 211, 209, .32);
+    box-shadow: 0 0 0 5px var(--panel), 0 24px 46px -24px rgba(0, 0, 0, .95);
+    overflow: hidden;
+    background: #08080a;
+  }
+  .portrait img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.25) brightness(.5);
+    opacity: .85;
+    transform: scale(1.06);
+    animation: mist 26s ease-in-out infinite alternate;
+  }
+  @keyframes mist {
+    from { transform: scale(1.04) translate3d(0, 0, 0); }
+    to   { transform: scale(1.12) translate3d(-3%, -2%, 0); }
+  }
+  /* màn sương + tối góc */
+  .portrait .veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(130% 110% at 28% 18%, rgba(143, 211, 209, .22), transparent 62%),
+      radial-gradient(90% 80% at 80% 90%, rgba(179, 35, 43, .18), transparent 60%),
+      linear-gradient(to top, #06060a 6%, rgba(6, 6, 10, .35) 55%, rgba(6, 6, 10, .1));
+  }
+  /* ấn ký chữ Hán */
+  .portrait .glyph {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    font-family: var(--display); font-size: 46px; font-weight: 600;
+    color: rgba(240, 236, 228, .38);
+    text-shadow: 0 0 26px rgba(0, 0, 0, .95), 0 0 60px rgba(143, 211, 209, .25);
+    letter-spacing: -.02em;
+    pointer-events: none;
+  }
+  .portrait::after {
+    content: ""; position: absolute; inset: 6px; z-index: 3;
+    border: 1px solid rgba(232, 226, 216, .10);
+    border-radius: 1px; pointer-events: none;
+  }
+
+  .hero-id { min-width: 0; padding-bottom: 3px; flex: 1 1 260px; }
+  .hero-id .eyebrow {
+    margin: 0 0 9px;
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .28em; text-transform: uppercase; color: var(--text-faint);
+  }
+  .hero-id h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 37px; font-weight: 700; line-height: 1.1;
+    letter-spacing: -.015em; color: var(--text-hi);
+    text-wrap: balance;
+  }
+  .real-name {
+    margin: 8px 0 0;
+    font-family: var(--display); font-style: italic; font-weight: 500;
+    font-size: 16px; color: var(--cyan); opacity: .85;
+  }
+  .real-name::before { content: "bổn danh · "; font-style: normal; font-weight: 400; opacity: .5; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px;
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .17em; text-transform: uppercase;
+    border: 1px solid var(--line); border-radius: 2px;
+    color: var(--text-dim); background: rgba(255, 255, 255, .015);
+    white-space: nowrap;
+  }
+  .tag--red { color: var(--crimson-soft); border-color: rgba(179, 35, 43, .5); background: rgba(179, 35, 43, .13); }
+  .tag--gold { color: var(--gold); border-color: rgba(194, 160, 106, .38); }
+  .tag--cyan { color: var(--cyan); border-color: rgba(143, 211, 209, .38); background: rgba(143, 211, 209, .07); }
+  .tag i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+  /* ================= STAT STRIP ================= */
+  .strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--line); border-top: 0;
+    background: var(--panel-2);
+  }
+  .strip > div { padding: 16px 20px 18px; }
+  .strip > div + div { border-left: 1px solid var(--line-2); }
+  .strip b {
+    display: block; font-family: var(--display);
+    font-size: 25px; font-weight: 600; line-height: 1.05; color: var(--text-hi);
+    letter-spacing: -.01em;
+  }
+  .strip b small {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .1em;
+    font-weight: 400; color: var(--text-faint); margin-left: 4px;
+  }
+  .strip span {
+    display: block; margin-top: 7px;
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .2em; text-transform: uppercase; color: var(--text-faint);
+  }
+
+  /* ================= GRID ================= */
+  .grid {
+    display: grid; grid-template-columns: 350px minmax(0, 1fr);
+    gap: 34px; margin-top: 38px; align-items: start;
+  }
+  .col { display: grid; gap: 30px; align-content: start; min-width: 0; }
+
+  /* ================= SECTION HEAD ================= */
+  .sec-h { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
+  .han {
+    display: grid; place-items: center; flex: none;
+    width: 26px; height: 26px;
+    border: 1px solid rgba(143, 211, 209, .4); border-radius: 2px;
+    font-family: var(--display); font-size: 14px; font-weight: 600; line-height: 1;
+    color: var(--cyan); background: rgba(143, 211, 209, .07);
+  }
+  .sec-h h2 {
+    margin: 0; flex: none;
+    font-family: var(--display); font-size: 18px; font-weight: 600;
+    letter-spacing: .01em; color: var(--text-hi);
+  }
+  .sec-h .rule { flex: 1; height: 1px; background: var(--line); }
+  .sec-h .meta {
+    flex: none; font-family: var(--mono); font-size: 9px;
+    letter-spacing: .1em; color: var(--text-faint);
+  }
+
+  /* ================= PANEL ================= */
+  .panel {
+    border: 1px solid var(--line); border-radius: 2px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    overflow: hidden;
+  }
+
+  /* ================= THÂN THẾ ================= */
+  .kv { margin: 0; }
+  .kv-row {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px; align-items: baseline;
+    padding: 10px 18px; border-bottom: 1px solid var(--line-2);
+  }
+  .kv-row:last-child { border-bottom: 0; }
+  .kv-row dt {
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--text-faint);
+  }
+  .kv-row dd { margin: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--text); word-break: break-word; }
+  .kv-row dd.gold { color: var(--gold); }
+  .kv-row dd.cyan { color: var(--cyan); }
+
+  /* ================= CHỈ SỐ ================= */
+  .attrs { display: grid; gap: 16px; padding: 18px; }
+  .attr-top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 7px;
+  }
+  .attr-top span {
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .17em; text-transform: uppercase; color: var(--text-dim);
+  }
+  .attr-top em {
+    font-family: var(--mono); font-style: normal; font-size: 12px;
+    font-weight: 500; color: var(--text);
+  }
+  .attr-top .max {
+    font-family: var(--mono); font-style: normal; font-size: 8px;
+    letter-spacing: .14em; color: var(--gold); font-weight: 500;
+    border: 1px solid rgba(194, 160, 106, .35); border-radius: 2px;
+    padding: 0 4px; margin-left: 6px; vertical-align: 2px;
+  }
+  .attr-bar { height: 2px; background: rgba(255, 255, 255, .06); border-radius: 99px; overflow: hidden; }
+  .attr-bar i {
+    display: block; height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #6b1218, var(--crimson-hi));
+    box-shadow: 0 0 12px rgba(224, 75, 75, .5);
+  }
+  .attr-bar i.gold { background: linear-gradient(90deg, #6b4f18, var(--gold)); box-shadow: 0 0 14px rgba(194, 160, 106, .55); }
+  .attr-bar i.cyan { background: linear-gradient(90deg, #1d4a4a, var(--cyan)); box-shadow: 0 0 12px rgba(143, 211, 209, .45); }
+
+  /* ================= PHÁP KHÍ ================= */
+  .weapon { display: flex; gap: 14px; padding: 16px 18px 14px; align-items: center; }
+  .weapon img {
+    width: 64px; height: 64px; flex: none; object-fit: cover;
+    border-radius: 2px; filter: grayscale(1) contrast(1.15) brightness(.7);
+    border: 1px solid rgba(143, 211, 209, .28);
+  }
+  .weapon h3 { margin: 0; font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--text-hi); }
+  .weapon p { margin: 4px 0 0; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: var(--text-faint); }
+  .evolve { padding: 0 18px 18px; }
+  .grow { margin-top: 7px; display: flex; gap: 3px; }
+  .grow i {
+    flex: 1; height: 3px; border-radius: 1px;
+    background: rgba(255, 255, 255, .07);
+  }
+  .grow i.on { background: linear-gradient(90deg, #6b4f18, var(--gold)); box-shadow: 0 0 8px rgba(194, 160, 106, .4); }
+  .evolve-note {
+    margin: 9px 0 0;
+    font-family: var(--mono); font-size: 9.5px; line-height: 1.7;
+    color: var(--text-faint);
+  }
+
+  /* ================= CÔNG PHÁP ================= */
+  .art {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 14px; padding: 13px 20px; border-bottom: 1px solid var(--line-2);
+    transition: background .25s;
+  }
+  .art:last-child { border-bottom: 0; }
+  .art:hover { background: rgba(255, 255, 255, .018); }
+  .art h3 { margin: 0; font-family: var(--display); font-size: 16px; font-weight: 600; color: var(--text-hi); }
+  .art p { margin: 3px 0 0; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--text-faint); }
+  .tier { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; }
+  .t-heaven { color: var(--gold); }
+
+  /* ================= THẦN THÔNG ================= */
+  .power {
+    display: flex; gap: 14px; padding: 14px 20px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .power:last-child { border-bottom: 0; }
+  .power .glyph {
+    flex: none; display: grid; place-items: center;
+    width: 30px; height: 30px; border-radius: 2px;
+    border: 1px solid rgba(143, 211, 209, .38);
+    font-family: var(--display); font-size: 14px; font-weight: 600;
+    color: var(--cyan); background: rgba(143, 211, 209, .08);
+  }
+  .power h3 { margin: 0; font-family: var(--display); font-size: 15.5px; font-weight: 600; color: var(--text-hi); }
+  .power p { margin: 4px 0 0; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: var(--text-dim); }
+
+  /* ================= THÀNH TỰU · TỪ KHOÁ ================= */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, .012);
+  }
+  .legend span {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .15em; text-transform: uppercase; color: var(--text-faint);
+  }
+  .legend i { width: 6px; height: 6px; transform: rotate(45deg); display: block; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 9px; padding: 20px; }
+
+  .key {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px;
+    font-family: var(--sans); font-size: 9.5px; font-weight: 500;
+    letter-spacing: .15em; text-transform: uppercase;
+    border: 1px solid var(--line); border-radius: 2px;
+    color: var(--text-dim); background: rgba(255, 255, 255, .02);
+    white-space: nowrap;
+    transition: transform .25s ease, border-color .25s, background .25s;
+  }
+  .key:hover { transform: translateY(-1px); }
+  .key::before {
+    content: ""; flex: none;
+    width: 5px; height: 5px; transform: rotate(45deg);
+    background: currentColor;
+  }
+
+  .key--gold {
+    color: #d8b878;
+    border-color: rgba(194, 160, 106, .42);
+    background: linear-gradient(180deg, rgba(194, 160, 106, .10), rgba(194, 160, 106, .04));
+    text-shadow: 0 0 18px rgba(194, 160, 106, .35);
+  }
+  .key--gold:hover { border-color: rgba(216, 184, 120, .75); background: rgba(194, 160, 106, .14); }
+
+  .key--red {
+    color: #f09999;
+    border-color: rgba(179, 35, 43, .5);
+    background: linear-gradient(180deg, rgba(179, 35, 43, .16), rgba(179, 35, 43, .05));
+    text-shadow: 0 0 18px rgba(224, 75, 75, .3);
+  }
+  .key--red:hover { border-color: rgba(240, 153, 153, .7); background: rgba(179, 35, 43, .24); }
+
+  .key--cyan {
+    color: var(--cyan);
+    border-color: rgba(143, 211, 209, .38);
+    background: linear-gradient(180deg, rgba(143, 211, 209, .10), rgba(143, 211, 209, .03));
+    text-shadow: 0 0 18px rgba(143, 211, 209, .28);
+  }
+  .key--cyan:hover { border-color: rgba(143, 211, 209, .7); background: rgba(143, 211, 209, .15); }
+
+  .key--white {
+    color: var(--white-ink);
+    border-color: rgba(232, 226, 216, .32);
+    background: linear-gradient(180deg, rgba(232, 226, 216, .09), rgba(232, 226, 216, .03));
+  }
+  .key--white:hover { border-color: rgba(232, 226, 216, .6); background: rgba(232, 226, 216, .14); }
+
+  .key--off { color: var(--text-faint); border-style: dashed; background: transparent; }
+  .key--off::before { background: transparent; border: 1px solid var(--text-faint); }
+
+  /* ================= FOOTER ================= */
+  .foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    margin-top: 46px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 9px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint);
+  }
+  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .foot-links a { text-decoration: none; transition: color .25s; }
+  .foot-links a:hover { color: var(--cyan); }
+
+  /* ================= RAIL DỌC ================= */
+  .rail {
+    position: fixed; top: 50%; right: 26px; z-index: 10;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-family: var(--display); font-size: 32px; font-weight: 600;
+    letter-spacing: .45em;
+    color: rgba(240, 233, 224, .05);
+    user-select: none; pointer-events: none;
+  }
+
+  /* ================= TASK BAR ================= */
+  .taskbar {
+    position: fixed; left: 50%; bottom: 12px; z-index: 50;
+    transform: translateX(-50%);
+    display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr));
+    width: min(460px, calc(100% - 24px));
+    min-height: 58px;
+    overflow: hidden;
+    border: 1px solid rgba(205, 190, 170, .16);
+    border-radius: 3px;
+    background: rgba(10, 9, 11, .94);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+  }
+  .taskbar a {
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    color: var(--text-faint); text-decoration: none;
+    font-family: var(--sans); font-size: 9px; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase;
+  }
+  .taskbar a + a { border-left: 1px solid var(--line-2); }
+  .taskbar a:hover, .taskbar a.active { color: var(--cyan); background: rgba(143, 211, 209, .06); }
+  .taskbar-icon { font-family: var(--display); font-size: 18px; line-height: 1; letter-spacing: 0; }
+  body { padding-bottom: 82px; }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1180px) { .rail { display: none; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 34px; } }
+
+  @media (max-width: 640px) {
+    body { font-size: 14.5px; }
+    .shell { padding: 0 16px 54px; }
+    .bar-in { padding: 0 16px; height: 50px; gap: 12px; }
+    .bar-nav { display: none; }
+    .hero { margin-top: 18px; }
+    .hero-bg { height: 140px; }
+    .hero-body { padding: 0 18px 20px; margin-top: -44px; gap: 16px; }
+    .portrait { width: 84px; height: 84px; box-shadow: 0 0 0 4px var(--panel), 0 18px 34px -20px #000; }
+    .portrait .glyph { font-size: 34px; }
+    .hero-id h1 { font-size: 27px; }
+    .real-name { font-size: 14px; }
+    .seal { width: 34px; height: 34px; font-size: 15px; top: 10px; right: 10px; }
+    .strip > div { padding: 13px 14px 15px; }
+    .strip b { font-size: 20px; }
+    .strip span { font-size: 8px; letter-spacing: .16em; }
+    .kv-row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 16px; }
+    .art, .power { padding-left: 16px; padding-right: 16px; }
+    .keys { padding: 16px; gap: 8px; }
+    .key { font-size: 9px; padding: 6px 11px; }
+    .legend { gap: 13px; padding: 12px 16px; }
+    .taskbar { bottom: 8px; width: calc(100% - 16px); min-height: 54px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<span class="rail" aria-hidden="true">青雲宗</span>
+
+<header class="bar">
+  <div class="bar-in">
+    <span class="mark" aria-hidden="true">道</span>
+    <span class="bar-title">Nhân Vật Chí</span>
+    <nav class="bar-nav" aria-label="Điều hướng">
+      <a href="#">Danh sách</a>
+      <a href="#">Tông môn</a>
+      <a href="#">Bản đồ</a>
+      <a href="#">Tàng thư</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="char-name">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1400&q=75"
+           alt="Núi mờ trong sương" onerror="this.style.display='none'">
+      <span class="seal" aria-hidden="true">雲</span>
+    </div>
+
+    <div class="hero-body">
+      <div class="portrait">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80"
+             alt="Bóng hình ẩn trong sương" onerror="this.style.visibility='hidden'">
+        <span class="veil" aria-hidden="true"></span>
+        <span class="glyph" aria-hidden="true">影</span>
+      </div>
+
+      <div class="hero-id">
+        <p class="eyebrow">Thanh Vân tông · Nội môn đệ tử</p>
+        <h1 id="char-name">Thanh Vân Kiếm Tử</h1>
+        <p class="real-name">Lê Văn Cường</p>
+
+        <div class="tags">
+          <span class="tag tag--red"><i></i> Kim Đan sơ kỳ</span>
+          <span class="tag tag--gold">Ngũ hành · Thượng cực phẩm linh căn</span>
+          <span class="tag tag--cyan"><i></i> Chính đạo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STRIP ================= -->
+  <div class="strip" role="list" aria-label="Chỉ số tổng quan">
+    <div role="listitem"><b>47<small>cấp</small></b><span>Cảnh giới</span></div>
+    <div role="listitem"><b>62<small>%</small></b><span>Tu vi</span></div>
+    <div role="listitem"><b>20<small>tuổi</small></b><span>Thọ nguyên</span></div>
+  </div>
+
+  <!-- ================= GRID ================= -->
+  <div class="grid">
+
+    <!-- ---------- CỘT TRÁI ---------- -->
+    <div class="col col-left">
+
+      <section aria-labelledby="h-than">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">身</span>
+          <h2 id="h-than">Thân thế</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">USR-0042</span>
+        </div>
+        <dl class="panel kv">
+          <div class="kv-row"><dt>Bổn danh</dt><dd>Lê Văn Cường</dd></div>
+          <div class="kv-row"><dt>Đạo hiệu</dt><dd class="gold">Thanh Vân Kiếm Tử</dd></div>
+          <div class="kv-row"><dt>Giới tính</dt><dd>Nam</dd></div>
+          <div class="kv-row"><dt>Tuổi</dt><dd>20</dd></div>
+          <div class="kv-row"><dt>Cảnh giới</dt><dd>Kim Đan sơ kỳ</dd></div>
+          <div class="kv-row"><dt>Linh căn</dt><dd class="cyan">Ngũ hành · Thượng cực phẩm</dd></div>
+          <div class="kv-row"><dt>Tông môn</dt><dd>Thanh Vân tông · Nội môn</dd></div>
+          <div class="kv-row"><dt>Động phủ</dt><dd>Hắc Vân phong</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="h-chi">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">數</span>
+          <h2 id="h-chi">Chỉ số</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">thang 100</span>
+        </div>
+        <div class="panel">
+          <div class="attrs">
+            <div>
+              <div class="attr-top"><span>Thần thức</span><em>92</em></div>
+              <div class="attr-bar"><i class="cyan" style="width:92%"></i></div>
+            </div>
+            <div>
+              <div class="attr-top"><span>Ngộ tính</span><em>96</em></div>
+              <div class="attr-bar"><i class="gold" style="width:96%"></i></div>
+            </div>
+            <div>
+              <div class="attr-top"><span>Pháp lực</span><em>88</em></div>
+              <div class="attr-bar"><i class="cyan" style="width:88%"></i></div>
+            </div>
+            <div>
+              <div class="attr-top"><span>Huyết khí</span><em>74</em></div>
+              <div class="attr-bar"><i style="width:74%"></i></div>
+            </div>
+            <div>
+              <div class="attr-top"><span>Khí vận</span><em>100<i class="max">MAX</i></em></div>
+              <div class="attr-bar"><i class="gold" style="width:100%"></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-khi">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">器</span>
+          <h2 id="h-khi">Bản mệnh pháp khí</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">khả trưởng thành</span>
+        </div>
+        <div class="panel">
+          <div class="weapon">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=240&q=70"
+                 alt="" onerror="this.style.display='none'">
+            <div>
+              <h3>Thanh Phong Kiếm Thai</h3>
+              <p>Hoàng giai · tiến hoá 3 / 9 tầng</p>
+            </div>
+          </div>
+          <div class="evolve">
+            <div class="grow" aria-hidden="true">
+              <i class="on"></i><i class="on"></i><i class="on"></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p class="evolve-note">
+              Kiếm thai chưa thành hình, nuôi bằng kiếm ý mỗi ngày.
+              Mỗi tầng mở một thần thông, đủ chín tầng thì tấn thăng <b style="color:var(--gold)">Thiên giai</b>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---------- CỘT PHẢI ---------- -->
+    <div class="col col-right">
+
+      <section aria-labelledby="h-phap">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">法</span>
+          <h2 id="h-phap">Công pháp</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">3 / 3 thiên giai</span>
+        </div>
+        <div class="panel">
+          <div class="art">
+            <div>
+              <h3>Ngũ Hành Luân Hồi Kinh</h3>
+              <p>chủ tu · ngũ hành tương sinh</p>
+            </div>
+            <span class="tier t-heaven">Thiên giai · 4/9</span>
+          </div>
+          <div class="art">
+            <div>
+              <h3>Thanh Vân Kiếm Điển</h3>
+              <p>kiếm đạo · bản mệnh</p>
+            </div>
+            <span class="tier t-heaven">Thiên giai · 7/9</span>
+          </div>
+          <div class="art">
+            <div>
+              <h3>Thái Hư Dưỡng Thần Lục</h3>
+              <p>luyện thần · tĩnh công</p>
+            </div>
+            <span class="tier t-heaven">Thiên giai · 2/9</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-thong">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">術</span>
+          <h2 id="h-thong">Thần thông</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">3 chiêu</span>
+        </div>
+        <div class="panel">
+          <div class="power">
+            <span class="glyph" aria-hidden="true">行</span>
+            <div>
+              <h3>Ngũ Hành Độn</h3>
+              <p>Mượn năm hành để độn hành, mỗi hành một lần mỗi ngày. Kim hành nhanh nhất, Thổ hành xa nhất.</p>
+            </div>
+          </div>
+          <div class="power">
+            <span class="glyph" aria-hidden="true">劍</span>
+            <div>
+              <h3>Thanh Vân Kiếm Khí</h3>
+              <p>Kiếm khí sắc như mây xanh, dài ba trượng. Đứng trong mây thì uy lực tăng gấp đôi.</p>
+            </div>
+          </div>
+          <div class="power">
+            <span class="glyph" aria-hidden="true">神</span>
+            <div>
+              <h3>Thái Hư Thần Niệm</h3>
+              <p>Thần niệm phủ mười dặm, dùng để dò khí tức. Quá ba lần liên tiếp sẽ tổn thần thức.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== THÀNH TỰU ===== -->
+      <section aria-labelledby="h-ach">
+        <div class="sec-h">
+          <span class="han" aria-hidden="true">名</span>
+          <h2 id="h-ach">Thành tựu</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="meta">12 / 27</span>
+        </div>
+        <div class="panel">
+
+          <div class="legend">
+            <span><i style="background:#d8b878"></i> Thiên đạo</span>
+            <span><i style="background:#f09999"></i> Huyết chiến</span>
+            <span><i style="background:#8fd3d1"></i> Cơ duyên</span>
+            <span><i style="background:#e8e2d8"></i> Sơ khai</span>
+            <span><i style="background:transparent; border:1px solid #6b625b"></i> Chưa mở</span>
+          </div>
+
+          <div class="keys">
+            <span class="key key--gold">Thiên Đạo Thù Cần</span>
+            <span class="key key--gold">Ngũ Hành Cụ Toàn</span>
+            <span class="key key--gold">Nhất Minh Kinh Nhân</span>
+
+            <span class="key key--red">Dĩ Nhất Địch Bách</span>
+            <span class="key key--red">Tuyệt Xử Phùng Sinh</span>
+            <span class="key key--red">Bách Chiến Bất Bại</span>
+
+            <span class="key key--cyan">Kỳ Ngộ Liên Miên</span>
+            <span class="key key--cyan">Cổ Động Truyền Thừa</span>
+            <span class="key key--cyan">Tiên Duyên Sơ Khải</span>
+
+            <span class="key key--white">Sơ Nhập Tiên Đồ</span>
+            <span class="key key--white">Cần Năng Bổ Chuyết</span>
+            <span class="key key--white">Nhật Tích Nguyệt Lũy</span>
+
+            <span class="key key--off">Thiên Đạo Chi Chủ</span>
+            <span class="key key--off">Chân Tiên Chi Lộ</span>
+            <span class="key key--off">Vô Thượng Kiếm Ý</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="foot">
+    <div class="foot-links">
+      <a href="#">Ngọc giản gốc</a>
+      <a href="#">Lịch sử tu luyện</a>
+      <a href="#">Thanh Vân tông</a>
+    </div>
+    <span>Nhân Vật Chí · quyển I · bản 2.6</span>
+  </footer>
+
+</main>
+
+<nav class="taskbar" aria-label="Điều hướng chính">
+  <a href="./index.html#home"><span class="taskbar-icon" aria-hidden="true">⌂</span><span>Trang chủ</span></a>
+  <a class="active" href="./nhan-vat.html.html" aria-current="page"><span class="taskbar-icon" aria-hidden="true">道</span><span>Tài khoản</span></a>
+  <a href="./index.html#audio-home"><span class="taskbar-icon" aria-hidden="true">♫</span><span>Audio</span></a>
+</nav>
+
+</body>
+</html>

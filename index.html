@@ -6,7 +6,10 @@
     <title>Tàng Kinh Các · Thư viện truyện cá nhân</title>
     <meta name="description" content="Tàng Kinh Các - đọc truyện chữ và nghe audio trên điện thoại, lưu tiến độ đọc, tùy chỉnh cỡ chữ, phông chữ và màu nền.">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="./assets/style.css?v=20261226tag2">
+    <link rel="stylesheet" href="./assets/style.css?v=20261226mobile3">
+    <link rel="stylesheet" href="./assets/owner-profile.css?v=20261226">
+    <link rel="stylesheet" href="./assets/story-detail.css?v=20261226icons2">
+    <link rel="stylesheet" href="./assets/home-prototype.css?v=20261226home1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,26 +23,57 @@
     <header class="site-header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <span class="logo-icon">📖</span>
+                <span class="logo-icon" aria-hidden="true"></span>
                 <span class="logo-text"><span>Tàng Kinh <em>Các</em></span><small>KHO TRUYỆN CHỮ VIỆT</small></span>
             </a>
             
             <nav class="nav-links">
                 <a href="#home" class="nav-home-link active" id="navHome">Trang Chủ</a>
                 <a href="#audio-home" class="nav-home-link" id="navAudioHome">🎧 Kho Audio</a>
-                <a href="#owner" class="nav-home-link" id="navOwner">◉<span>Tài khoản</span></a>
+                <a href="./nhan-vat.html.html" class="nav-home-link" id="navOwner">◉<span>Tài khoản</span></a>
                 <button id="themeToggleBtn" class="btn-theme-toggle" type="button" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện Sáng/Tối">
                     <span class="icon-theme">🌙</span>
                 </button>
                 <button id="softThemeBtn" class="btn-theme-toggle" type="button" aria-label="Bật/tắt giao diện dịu nhẹ" title="Giao diện dịu nhẹ" aria-pressed="false">
                     <span>🍃</span>
                 </button>
-            </nav><div class="header-actions"><button aria-label="Tìm kiếm" onclick="document.getElementById('searchInput').focus()">⌕</button><button aria-label="Menu" onclick="location.hash='#owner'">⚙</button></div>
+            </nav><div class="header-actions"><button aria-label="Tìm kiếm" onclick="document.getElementById('searchInput').focus()">⌕</button><button aria-label="Tài khoản" onclick="location.href='./nhan-vat.html.html'">⚙</button></div>
         </div>
     </header>
 
     <!-- VIEW 1: TRANG CHỦ TRUYỆN CHỮ -->
     <section id="viewHome" class="view-section">
+        <div class="mobile-home-shell">
+            <header class="mobile-home-header">
+                <div class="mobile-home-greeting">
+                    <div class="mobile-brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 48 48">
+                            <path d="M5 12.5c7-2.2 13-1.1 19 3v24c-6-4-12-5-19-2.8z"/>
+                            <path d="M43 12.5c-7-2.2-13-1.1-19 3v24c6-4 12-5 19-2.8z"/>
+                            <path d="M8 16c5.5-1.2 10.5-.2 15 3v17.5c-4.5-2.8-9.5-3.5-15-2z"/>
+                            <path d="M40 16c-5.5-1.2-10.5-.2-15 3v17.5c4.5-2.8 9.5-3.5 15-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Tàng Kinh <em>Các</em></strong>
+                        <span>KHO TRUYỆN CHỮ VIỆT</span>
+                    </div>
+                </div>
+                <div class="mobile-home-actions">
+                    <button type="button" aria-label="Tìm kiếm" onclick="document.getElementById('mobileSearchInput')?.focus()">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+                    </button>
+                    <button type="button" aria-label="Menu">
+                        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </button>
+                </div>
+            </header>
+            <div class="mobile-home-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="mobileSearchInput" type="search" placeholder="Tìm truyện, tác giả...">
+                <button type="button" aria-label="Lọc" onclick="document.querySelector('.filter-section')?.scrollIntoView({behavior:'smooth'})">☰</button>
+            </div>
+        </div>
         <div class="hero-banner home-hero">
             <div class="hero-content">
                 <span class="home-eyebrow">✦ THIÊN ĐẠO HỆ THỐNG · THƯ VIỆN CÁ NHÂN</span>
@@ -53,13 +87,30 @@
                     <span><strong id="homeStatStories">–</strong> bộ truyện</span>
                     <span><strong id="homeStatChapters">–</strong> chương</span>
                     
-                    <a href="#owner" class="owner-hero-btn">✦ Bảng ký chủ</a>
+                    <a href="./nhan-vat.html.html" class="owner-hero-btn">✦ Bảng ký chủ</a>
                 </div>
             </div>
         </div>
 
         <div class="container">
-            <section class="best-banner" onclick="document.getElementById('storyGrid').scrollIntoView({behavior:'smooth'})"><span>TUYỂN TẬP</span><h3>Tiên Hiệp — Nơi hội tụ những bộ truyện hot</h3><p>Những bộ đang đọc dở và mới cập nhật</p></section><section class="continue-strip"><h2>Đọc tiếp</h2><div class="continue-cards" id="continueCards"></div></section><section id="continueReading" class="continue-section hidden" aria-label="Đọc tiếp"></section>
+            <section class="mobile-featured" id="mobileFeatured">
+                <img id="mobileFeaturedCover" alt="">
+                <div class="mobile-featured-shade"></div>
+                <div class="mobile-featured-copy">
+                    <span id="mobileFeaturedGenres">Truyện nổi bật</span>
+                    <h2 id="mobileFeaturedTitle">Tàng Kinh Các</h2>
+                    <p id="mobileFeaturedDesc"></p>
+                    <div class="mobile-featured-actions">
+                        <a id="mobileFeaturedRead" href="#home">▶ Đọc ngay</a>
+                        <button type="button" aria-label="Thêm vào danh sách">＋</button>
+                    </div>
+                </div>
+            </section>
+            <section class="continue-strip"><h2>Đọc tiếp</h2><div class="continue-cards" id="continueCards"></div></section><section id="continueReading" class="continue-section hidden" aria-label="Đọc tiếp"></section>
+            <section class="mobile-suggestions">
+                <div class="mobile-section-title"><h2>Gợi ý hôm nay</h2><a href="#home" onclick="document.getElementById('storyGrid')?.scrollIntoView({behavior:'smooth'})">Xem tất cả ›</a></div>
+            </section>
+            <section class="best-banner" onclick="document.getElementById('storyGrid').scrollIntoView({behavior:'smooth'})"><span>TUYỂN TẬP</span><h3>Tiên Hiệp — Nơi hội tụ những bộ truyện hot</h3><p>Những bộ đang đọc dở và mới cập nhật</p></section>
 
             <div class="filter-section">
                 <div class="filter-header">Thể loại</div>
@@ -81,13 +132,6 @@
                 </div>
             </div>
             <div id="storyGrid" class="story-grid"></div>
-        </div>
-    </section>
-
-    <!-- VIEW 1.1: HỒ SƠ KÝ CHỦ (BẢNG HỆ THỐNG) -->
-    <section id="viewOwner" class="view-section hidden">
-        <div class="container owner-page">
-            <div id="ownerProfile"></div>
         </div>
     </section>
 
@@ -121,6 +165,20 @@
             <div id="storyDetailContent" class="story-detail-card"></div>
 
             <div class="chapter-list-wrapper">
+                <div class="story-action-bar" aria-label="Thao tác truyện">
+                    <button type="button" id="downloadStoryBtn" class="story-action-secondary">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                        Tải truyện
+                    </button>
+                    <button type="button" id="shareStoryBtn" class="story-action-secondary">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg>
+                        Chia sẻ
+                    </button>
+                    <button type="button" id="readStoryBtn" class="read-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/></svg>
+                        Đọc truyện
+                    </button>
+                </div>
                 <div class="chapter-list-header">
                     <h3>Danh Sách Chương</h3>
                     <form id="chapterJumpForm" class="chapter-jump-form">
@@ -133,8 +191,12 @@
                     <button class="reading-mode-btn active" type="button" data-reading-mode="group" aria-pressed="true">Đọc theo nhóm 10 chương</button>
                     <button class="reading-mode-btn" type="button" data-reading-mode="single" aria-pressed="false">Đọc từng chương</button>
                 </div>
-                <div id="chapterGroupContainer" class="chapter-group-tabs"></div>
-                <ul id="chapterList" class="chapter-list"></ul><div class="story-action-bar"><button onclick="alert('Đang chuẩn bị tải truyện')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg> Tải truyện</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);alert('Đã sao chép liên kết')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg> Chia sẻ</button><button class="read-btn" onclick="location.hash='#read/'+location.hash.split('/')[1]+'/1'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/></svg> Đọc truyện</button></div>
+                <div class="chapter-group-scroller">
+                    <button class="chapter-group-scroll-btn prev" type="button" data-scroll-direction="-1" aria-label="Nhóm chương trước">‹</button>
+                    <div id="chapterGroupContainer" class="chapter-group-tabs"></div>
+                    <button class="chapter-group-scroll-btn next" type="button" data-scroll-direction="1" aria-label="Nhóm chương sau">›</button>
+                </div>
+                <ul id="chapterList" class="chapter-list"></ul>
             </div>
         </div>
     </section>
@@ -364,6 +426,12 @@
 
     <!-- FOOTER -->
 
-    <script src="./assets/app.js?v=20261220bd"></script>
-<nav class="bottom-tabbar"><a href="#home" class="active">⌂<span>Trang chủ</span></a><a href="#audio-home">🎧<span>Audio</span></a><a href="#owner">◉<span>Tài khoản</span></a></nav><script>function updNav(){document.querySelectorAll(".bottom-tabbar a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")===location.hash||(!location.hash&&a.textContent.includes("Trang chủ"))))}addEventListener("hashchange",updNav);updNav();</script><script>function geminiOwner(){var e=document.getElementById("ownerProfile");if(!e||location.hash!=="#owner")return;e.innerHTML="<div class=\"tkca\"><style>.tkca{\n    --bg: #000;\n    --panel: #161616;\n    --line: #292929;\n    --line-soft: #1e1e1e;\n    --red: #dc2626;\n    --red-hi: #ef4444;\n    --red-soft: #f87171;\n    --red-deep: #7f1d1d;\n    --text: #e5e5e5;\n    --text-dim: #a3a3a3;\n    --muted: #737373;\n    --muted-2: #525252;\n    --gold: #fbbf24;\n    --green: #16a34a;\n    --radius: 5px;\n    --mono: ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace;\n  }.tkca *{ box-sizing: border-box; }.tkca{\n    margin: 0;\n    padding: 18px 2px 28px;\n    background: radial-gradient(120% 55% at 50% 0%, #1b0505 0%, #000 62%);\n    background-attachment: fixed;\n    color: var(--text);\n    font-family: ui-sans-serif, system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif;\n    font-size: 14px;\n    line-height: 1.5;\n    -webkit-font-smoothing: antialiased;\n  }.tkca .page{ max-width: 520px; margin: 0 auto; }.tkca .sys-head{ display: flex; align-items: center; justify-content: center; gap: 10px; }.tkca .sys-head h1{\n    margin: 0; font-size: 11px; font-weight: 700;\n    letter-spacing: .22em; text-transform: uppercase; color: var(--red-hi);\n  }.tkca .sys-head .line{ width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--red-deep)); }.tkca .sys-head .line:last-child{ background: linear-gradient(270deg, transparent, var(--red-deep)); }.tkca .notice{\n    display: flex; align-items: flex-start; gap: 8px;\n    margin: 15px 0 0; padding: 9px 12px;\n    font-size: 12px; line-height: 1.45; color: #fecaca;\n    background: rgba(127, 29, 29, .32);\n    border: 1px solid var(--red-deep); border-radius: var(--radius);\n  }.tkca .notice strong{ color: var(--red-hi); }.tkca .notice .ding{ font-weight: 700; color: var(--red-hi); flex: none; }.tkca .card{\n    margin-top: 12px; background: var(--panel);\n    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;\n  }.tkca .card-title{\n    display: flex; align-items: center; gap: 7px; margin: 0; padding: 8px 14px;\n    font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #fecaca;\n    background: linear-gradient(90deg, rgba(127, 29, 29, .55), transparent);\n    border-bottom: 1px solid rgba(127, 29, 29, .5);\n  }.tkca .card-title::before{\n    content: \"\"; width: 5px; height: 5px; background: var(--red);\n    transform: rotate(45deg); flex: none;\n  }.tkca .card-title .count{ margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted-2); }.tkca .cover{ position: relative; height: 78px; background: #0a0a0a; }.tkca .cover img{ display: block; width: 100%; height: 100%; object-fit: cover; opacity: .3; filter: grayscale(1); }.tkca .cover::after{\n    content: \"\"; position: absolute; inset: 0;\n    background: linear-gradient(to top, var(--panel), rgba(22,22,22,0));\n  }.tkca .hero-body{ position: relative; padding: 0 14px 14px; }.tkca .id-row{ display: flex; align-items: flex-end; gap: 11px; }.tkca .avatar{\n    width: 62px; height: 62px; margin-top: -30px; flex: none;\n    object-fit: cover; border-radius: var(--radius); filter: grayscale(1);\n    border: 2px solid var(--red-deep); box-shadow: 0 0 0 3px var(--panel);\n  }.tkca .names{ padding-bottom: 2px; min-width: 0; }.tkca .names strong{ display: block; font-size: 14px; color: #fff; }.tkca .names span{ display: block; font-size: 12px; color: var(--muted); }.tkca .badge{\n    margin-left: auto; margin-bottom: 3px; padding: 2px 8px;\n    font-size: 11px; color: #fca5a5; white-space: nowrap;\n    background: rgba(127, 29, 29, .6);\n    border: 1px solid var(--red-deep); border-radius: var(--radius);\n  }.tkca .meter{ margin-top: 15px; }.tkca .meter-head{\n    display: flex; justify-content: space-between; align-items: baseline;\n    margin-bottom: 5px; font-size: 11.5px; color: var(--muted);\n  }.tkca .meter-head em{ font-family: var(--mono); font-style: normal; font-size: 11.5px; color: var(--red-soft); }.tkca .track{ height: 6px; border-radius: 99px; background: #262626; overflow: hidden; }.tkca .fill{\n    width: 62%; height: 100%; border-radius: 99px;\n    background: linear-gradient(90deg, #991b1b, var(--red-hi));\n    box-shadow: 0 0 10px rgba(220, 38, 38, .5);\n  }.tkca .actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }.tkca .btn{\n    display: inline-flex; align-items: center; justify-content: center; gap: 6px;\n    padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 500;\n    border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;\n    transition: background .15s, color .15s, border-color .15s;\n  }.tkca .btn-primary{ background: #b91c1c; color: #fff; }.tkca .btn-primary:hover{ background: var(--red); }.tkca .btn-ghost{ background: transparent; color: var(--text-dim); border-color: var(--line); }.tkca .btn-ghost:hover{ color: #fca5a5; border-color: var(--red-deep); }.tkca .stats{\n    display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px;\n    background: var(--panel); border: 1px solid var(--line);\n    border-radius: var(--radius); overflow: hidden;\n  }.tkca .stat{ padding: 11px 12px; }.tkca .stat + .stat{ border-left: 1px solid var(--line); }.tkca .stat strong{ display: block; font-family: var(--mono); font-size: 13px; font-weight: 600; color: #fff; }.tkca .stat span{ display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }.tkca .bars{ padding: 13px 14px; display: grid; gap: 11px; }.tkca .bar-head{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: 11.5px; }.tkca .bar-head span{ color: var(--muted); }.tkca .bar-head em{ font-family: var(--mono); font-style: normal; font-size: 11px; color: var(--text-dim); }.tkca .track-sm{ height: 5px; border-radius: 99px; background: #262626; overflow: hidden; }.tkca .track-sm > i{ display: block; height: 100%; border-radius: 99px; }.tkca .f-red{ background: linear-gradient(90deg, #7f1d1d, var(--red-hi)); }.tkca .f-gold{ background: linear-gradient(90deg, #78350f, var(--gold)); }.tkca .f-gray{ background: linear-gradient(90deg, #3f3f3f, #6b6b6b); }.tkca .rows{ margin: 0; }.tkca .row{\n    display: flex; align-items: center; justify-content: space-between; gap: 16px;\n    padding: 11px 14px; border-bottom: 1px solid var(--line-soft);\n  }.tkca .row:last-child{ border-bottom: 0; }.tkca .row dt{ font-size: 11.5px; color: var(--muted); }.tkca .row dd{ margin: 0; font-size: 13px; color: var(--text); text-align: right; word-break: break-word; }.tkca .row dd.mono{ font-family: var(--mono); font-size: 12px; color: var(--text-dim); }.tkca .switch-row{ border-top: 1px solid var(--line); }.tkca .sw-label{ display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-dim); }.tkca .sw-label::before{\n    content: \"\"; width: 13px; height: 13px; background: var(--red); flex: none;\n    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);\n  }.tkca .sr{ position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }.tkca .switch{\n    position: relative; flex: none; width: 40px; height: 20px;\n    background: #262626; border: 1px solid #3f3f3f; border-radius: 3px;\n    cursor: pointer; transition: background .15s, border-color .15s;\n  }.tkca .switch::after{\n    content: \"\"; position: absolute; top: 2px; left: 2px;\n    width: 14px; height: 14px; background: #e5e5e5; border-radius: 2px;\n    transition: left .16s ease;\n  }.tkca .sr:checked + .switch{ background: #b91c1c; border-color: #991b1b; }.tkca .sr:checked + .switch::after{ left: 22px; background: #fff; }.tkca .sr:focus-visible + .switch{ outline: 2px solid var(--red-hi); outline-offset: 2px; }.tkca .quest{ padding: 12px 14px; }.tkca .quest + .quest{ border-top: 1px solid var(--line); }.tkca .quest-top{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }.tkca .tag{\n    padding: 1px 6px; font-size: 11px; white-space: nowrap; border-radius: 3px;\n    color: #fca5a5; background: rgba(127, 29, 29, .55); border: 1px solid var(--red-deep);\n  }.tkca .tag--hidden{ color: #fcd34d; background: rgba(120, 53, 15, .5); border-color: #78350f; }.tkca .tag--daily{ color: var(--text-dim); background: #262626; border-color: #3f3f3f; }.tkca .quest-top p{ margin: 0; font-size: 13px; color: var(--text); }.tkca .quest-top em{ margin-left: auto; font-family: var(--mono); font-style: normal; font-size: 11.5px; color: var(--muted); }.tkca .quest-desc{ margin: 5px 0 0; font-size: 11.5px; color: var(--muted-2); line-height: 1.45; }.tkca .quest-bottom{\n    display: flex; align-items: center; justify-content: space-between; gap: 10px;\n    margin-top: 9px;\n  }.tkca .quest-bottom p{ margin: 0; font-size: 11.5px; color: var(--muted-2); }.tkca .reward{ color: var(--red-soft); }.tkca .doing{ font-size: 11.5px; color: var(--muted-2); }.tkca .btn-claim{\n    flex: none; padding: 5px 11px; font-size: 11.5px; font-weight: 600;\n    color: #fff; background: #15803d; border: 0; border-radius: 3px;\n    cursor: pointer; transition: background .15s;\n  }.tkca .btn-claim:hover{ background: var(--green); }.tkca .btn-claim .t-done{ display: none; }.tkca .sr:checked + .btn-claim{ background: #262626; color: var(--muted-2); cursor: default; }.tkca .sr:checked + .btn-claim .t-open{ display: none; }.tkca .sr:checked + .btn-claim .t-done{ display: inline; }.tkca .mini{ padding: 0; }.tkca .mini-row{\n    display: flex; align-items: center; gap: 10px;\n    padding: 10px 14px; border-bottom: 1px solid var(--line-soft);\n  }.tkca .mini-row:last-child{ border-bottom: 0; }.tkca .mini-main{ min-width: 0; flex: 1; }.tkca .mini-main strong{ display: block; font-size: 13px; font-weight: 500; color: var(--text); }.tkca .mini-main span{ display: block; font-size: 11px; color: var(--muted); }.tkca .mini-main span.mono{ font-family: var(--mono); font-size: 11px; color: var(--muted-2); }.tkca .tier{ font-family: var(--mono); font-size: 11px; white-space: nowrap; }.tkca .tier--earth{ color: var(--red-soft); }.tkca .tier--mystic{ color: var(--gold); }.tkca .tier--human{ color: var(--text-dim); }.tkca .link-danger{\n    flex: none; padding: 0; background: none; border: 0; cursor: pointer;\n    font: inherit; font-size: 11.5px; color: #ef4444;\n  }.tkca .link-danger:hover{ color: #fca5a5; }.tkca .pill-now{\n    flex: none; padding: 1px 7px; font-size: 11px; border-radius: 3px;\n    color: #6ee7b7; background: rgba(6, 78, 59, .6); border: 1px solid #065f46;\n  }.tkca .chips{ display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; }.tkca .chip{\n    display: inline-flex; align-items: center; gap: 5px;\n    padding: 3px 9px;\n    font-size: 11.5px; color: #fca5a5;\n    background: rgba(127, 29, 29, .35);\n    border: 1px solid var(--red-deep); border-radius: 3px;\n  }.tkca .chip::before{\n    content: \"\"; width: 4px; height: 4px; background: var(--red);\n    transform: rotate(45deg); flex: none;\n  }.tkca .chip--locked{ color: var(--muted-2); background: #1c1c1c; border-color: var(--line); }.tkca .chip--locked::before{ background: #3f3f3f; }.tkca .foot{\n    display: flex; align-items: center; justify-content: space-between; gap: 12px;\n    margin-top: 16px; font-size: 11.5px;\n  }.tkca .foot a{ color: var(--muted); text-decoration: none; transition: color .15s; }.tkca .foot a:hover{ color: var(--red-soft); }.tkca .foot a.danger{ color: var(--muted-2); }@media (max-width: 420px){.tkca{ padding: 22px 12px 32px; }.tkca .cover{ height: 64px; }.tkca .avatar{ width: 54px; height: 54px; margin-top: -26px; }.tkca .stat{ padding: 9px 10px; }.tkca .row{ padding: 10px 12px; }.tkca .actions{ grid-template-columns: 1fr; }.tkca .quest-top em{ margin-left: 0; }}@media (prefers-reduced-motion: reduce){.tkca *{ transition: none !important; }}.tkca .avatar-box{display:flex;align-items:center;justify-content:center;background:#1d0f0a;color:#ffcf70;font-size:30px;}.tkca .cover{background:linear-gradient(135deg,#2a0d0a,#120606 60%,#1d0f0a);}</style><main class=\"page\">\n\n  <!-- 1. tiêu đề -->\n  <header class=\"sys-head\">\n    <span class=\"line\"></span>\n    <h1>Thiên Đạo Hệ Thống</h1>\n    <span class=\"line\"></span>\n  </header>\n\n  <!-- 2. thông báo -->\n  <p class=\"notice\">\n    <span class=\"ding\">Đinh!</span>\n    <span>Ký chủ đã liên kết · thiên cơ <strong>bất khả tiết lộ</strong></span>\n  </p>\n\n  <!-- 3. đạo thể -->\n  <section class=\"card\">\n    <div class=\"cover\">\n      \n    </div>\n    <div class=\"hero-body\">\n      <div class=\"id-row\">\n        <div class=\"avatar avatar-box\">✦</div>\n        <div class=\"names\">\n          <strong>Lê Văn Cường</strong>\n          <span>Không thể dò xét</span>\n        </div>\n        <span class=\"badge\">Ký chủ</span>\n      </div>\n\n      <div class=\"meter\">\n        <div class=\"meter-head\"><span>Tu vi</span><em>∞</em></div>\n        <div class=\"track\"><div class=\"fill\"></div></div>\n      </div>\n\n      <div class=\"actions\">\n        <a class=\"btn btn-primary\" href=\"#home\" style=\"text-decoration:none;text-align:center\">Về trang chủ</a>\n        <a class=\"btn btn-ghost\" href=\"#audio-home\" style=\"text-decoration:none;text-align:center\">Kho Audio</a>\n      </div>\n    </div>\n  </section>\n\n  <!-- 4. chỉ số -->\n  <section class=\"stats\">\n    <div class=\"stat\"><strong>∞</strong><span>Sinh lực</span></div>\n    <div class=\"stat\"><strong>∞</strong><span>Pháp lực</span></div>\n    <div class=\"stat\"><strong>Vĩnh sinh</strong><span>Thọ nguyên</span></div>\n  </section>\n\n  <!-- 5. thuộc tính -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Ngũ đạo thuộc tính <span class=\"count\">phong ấn</span></h2>\n    <div class=\"bars\">\n      <div>\n        <div class=\"bar-head\"><span>Thần thức</span><em>∞</em></div>\n        <div class=\"track-sm\"><i class=\"f-red\" style=\"width:100%\"></i></div>\n      </div>\n      <div>\n        <div class=\"bar-head\"><span>Ngộ tính</span><em>???</em></div>\n        <div class=\"track-sm\"><i class=\"f-gold\" style=\"width:94%\"></i></div>\n      </div>\n      <div>\n        <div class=\"bar-head\"><span>Nhục thân</span><em>???</em></div>\n        <div class=\"track-sm\"><i class=\"f-red\" style=\"width:72%\"></i></div>\n      </div>\n      <div>\n        <div class=\"bar-head\"><span>Khí vận</span><em>???</em></div>\n        <div class=\"track-sm\"><i class=\"f-gray\" style=\"width:37%\"></i></div>\n      </div>\n    </div>\n  </section>\n\n  <!-- 6. thông tin -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Thông tin</h2>\n    <dl class=\"rows\">\n      <div class=\"row\"><dt>Thân phận</dt><dd>Không thể dò xét</dd></div>\n      <div class=\"row\"><dt>Nghề nghiệp</dt><dd>Lập trình viên</dd></div>\n      <div class=\"row\"><dt>Trạng thái</dt><dd>Đang ẩn mình tu luyện</dd></div>\n      <div class=\"row\"><dt>Sở thích</dt><dd>Đọc truyện</dd></div>\n      <div class=\"row\"><dt>Mã ký chủ</dt><dd class=\"mono\">000001</dd></div>\n      <div class=\"row\"><dt>Huyết mạch</dt><dd>Chưa thức tỉnh</dd></div>\n    </dl>\n    <div class=\"row switch-row\">\n      <span class=\"sw-label\">Phong ấn thuộc tính</span>\n      <input class=\"sr\" type=\"checkbox\" id=\"twofa\" checked>\n      <label class=\"switch\" for=\"twofa\" aria-label=\"Bật tắt song trọng ấn\"></label>\n    </div>\n  </section>\n\n  <!-- 7. nhiệm vụ -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Nhiệm vụ hôm nay <span class=\"count\">2</span></h2>\n\n    <div class=\"quest\">\n      <div class=\"quest-top\">\n        <span class=\"tag tag--daily\">Tuần hoàn</span>\n        <p>Điểm danh 7 ngày</p>\n        <em>7/7</em>\n      </div>\n      <div class=\"quest-bottom\">\n        <p>Thưởng: <span class=\"reward\">×1 Ngộ đạo phù</span></p>\n        <input class=\"sr\" type=\"checkbox\" id=\"claim\">\n        <label class=\"btn-claim\" for=\"claim\">\n          <span class=\"t-open\">Lĩnh thưởng</span><span class=\"t-done\">Đã lĩnh ✓</span>\n        </label>\n      </div>\n    </div>\n\n    <div class=\"quest\">\n      <div class=\"quest-top\">\n        <span class=\"tag\">Chính tuyến</span>\n        <p>Truyền thừa động phủ</p>\n        <em>3/5</em>\n      </div>\n      <p class=\"quest-desc\">Thu thập 5 mảnh Huyết Ngọc tại Hắc Vân phong.</p>\n      <div class=\"track-sm\" style=\"margin-top:8px\"><i class=\"f-red\" style=\"width:60%\"></i></div>\n      <div class=\"quest-bottom\">\n        <p>Thưởng: <span class=\"reward\">500 linh thạch</span></p>\n        <span class=\"doing\">Đang thực hiện</span>\n      </div>\n    </div>\n  </section>\n\n  <!-- 8. công pháp -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Công pháp đang tu <span class=\"count\">3</span></h2>\n    <div class=\"mini\">\n      <div class=\"mini-row\">\n        <div class=\"mini-main\">\n          <strong>Cửu U Huyết Ma Công</strong>\n          <span>Địa giai · tầng 7</span>\n        </div>\n        <span class=\"tier tier--earth\">7 / 9</span>\n      </div>\n      <div class=\"mini-row\">\n        <div class=\"mini-main\">\n          <strong>Thái Âm Tâm Kinh</strong>\n          <span>Huyền giai · viên mãn</span>\n        </div>\n        <span class=\"tier tier--mystic\">9 / 9</span>\n      </div>\n      <div class=\"mini-row\">\n        <div class=\"mini-main\">\n          <strong>Bất Diệt Thân</strong>\n          <span>Nhân giai · tầng 3</span>\n        </div>\n        <span class=\"tier tier--human\">3 / 5</span>\n      </div>\n    </div>\n  </section>\n\n  <!-- 9. thiết bị -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Nguyên thần phân thân <span class=\"count\">1</span></h2>\n    <div class=\"mini\">\n      <div class=\"mini-row\">\n        <div class=\"mini-main\">\n          <strong>iPhone 14 Pro · Safari</strong>\n          <span class=\"mono\">đang hiển thánh</span>\n        </div>\n        <span class=\"pill-now\">Bản thể</span>\n      </div>\n    </div>\n  </section>\n\n  <!-- 10. thành tựu -->\n  <section class=\"card\">\n    <h2 class=\"card-title\">Thành tựu <span class=\"count\">3 / 27</span></h2>\n    <div class=\"chips\">\n      <span class=\"chip\">Nhất kiếm</span>\n      <span class=\"chip\">Hoả hệ</span>\n      <span class=\"chip\">Thiên kiêu</span>\n      <span class=\"chip chip--locked\">Ngộ đạo</span>\n      <span class=\"chip chip--locked\">Tông chủ</span>\n    </div>\n  </section>\n\n  <!-- 11. chân trang -->\n  <footer class=\"foot\">\n    <a href=\"#home\">Về trang chủ ›</a>\n    <span class=\"danger\" style=\"color:var(--muted-2)\">Thiên cơ bất khả tiết lộ</span>\n  </footer>\n\n</main></div>"}addEventListener("hashchange",()=>setTimeout(geminiOwner,100));setTimeout(geminiOwner,500);</script></body>
+<nav class="bottom-tabbar">
+    <a class="active" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Trang chủ</span></a>
+    <a href="#audio-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Tủ sách</span></a>
+    <a href="./nhan-vat.html.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Hồ sơ</span></a>
+</nav>
+<script src="./assets/app.js?v=20261226icons3"></script>
+<script>function updNav(){document.querySelectorAll('.bottom-tabbar a').forEach(a=>a.classList.toggle('active',(a.getAttribute('href')===location.hash)||(!location.hash&&a.getAttribute('href')==='#home')))}addEventListener('hashchange',updNav);updNav();</script>
+</body>
 </html>

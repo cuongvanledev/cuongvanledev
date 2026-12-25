@@ -1,0 +1,313 @@
+/* Final story-detail design. This replaces the old detail-page presentation. */
+body:has(#viewDetail:not(.hidden)) {
+    background: #090606 !important;
+}
+body:has(#viewDetail:not(.hidden)) > .site-header,
+body:has(#viewDetail:not(.hidden)) > .bottom-tabbar {
+    display: none !important;
+}
+
+#viewDetail,
+#viewDetail .container,
+#viewDetail .story-detail-card {
+    background: #090606 !important;
+}
+
+#viewDetail,
+#viewDetail * {
+    font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+}
+
+#viewDetail .story-mobile-hero-info h1,
+#viewDetail .detail-desc h2 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+#viewDetail .container {
+    width: 100% !important;
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    padding: 0 0 92px !important;
+}
+
+#viewDetail .story-detail-card,
+#viewDetail .story-detail-card.detail-card,
+#viewDetail .detail-card {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left !important;
+}
+
+#viewDetail .btn-back {
+    display: none !important;
+}
+
+.story-mobile-hero {
+    position: relative !important;
+    width: 100% !important;
+    height: 430px !important;
+    overflow: hidden !important;
+    background: #150807 !important;
+}
+
+#viewDetail .story-mobile-hero-cover {
+    display: block !important;
+    width: 100% !important;
+    height: 430px !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center 18% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.story-mobile-hero-shade {
+    position: absolute !important;
+    inset: 0 !important;
+    background:
+        linear-gradient(180deg, rgba(0,0,0,.55), transparent 28%),
+        linear-gradient(180deg, transparent 46%, #090606 96%) !important;
+}
+
+.story-mobile-back,
+.story-mobile-hero-actions {
+    position: absolute !important;
+    z-index: 3 !important;
+    top: 14px !important;
+}
+
+.story-mobile-back {
+    left: 12px !important;
+    width: 40px !important;
+    height: 40px !important;
+    border: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    background: rgba(0,0,0,.18) !important;
+    color: #fff !important;
+    font-size: 0 !important;
+}
+
+.story-mobile-back svg,
+.story-mobile-hero-actions svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.story-mobile-back svg {
+    width: 26px;
+    height: 26px;
+}
+
+.story-mobile-hero-actions button {
+    display: grid !important;
+    place-items: center !important;
+    font-size: 0 !important;
+}
+
+.story-mobile-hero-actions button:last-child svg {
+    fill: none;
+}
+
+.story-mobile-hero-actions {
+    right: 12px !important;
+    display: flex !important;
+    gap: 8px !important;
+}
+
+.story-mobile-hero-actions button {
+    width: 40px !important;
+    height: 40px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(0,0,0,.48) !important;
+    color: #fff !important;
+}
+
+.story-mobile-hero-info {
+    position: absolute !important;
+    z-index: 3 !important;
+    left: 18px !important;
+    right: 18px !important;
+    bottom: 18px !important;
+}
+
+.story-mobile-hero-info h1 {
+    margin: 0 0 6px !important;
+    color: #fff !important;
+    font-family: Georgia, serif !important;
+    font-size: 34px !important;
+    line-height: 1.02 !important;
+}
+
+.story-mobile-hero-info p {
+    margin: 0 0 10px !important;
+    color: #d9cbc7 !important;
+    font-size: 13px !important;
+}
+
+.story-mobile-hero-info .detail-tags {
+    justify-content: flex-start !important;
+    margin: 0 !important;
+}
+
+.story-mobile-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    margin: 0 14px 16px !important;
+    border-bottom: 1px solid #30201d !important;
+}
+
+.story-mobile-stats div {
+    padding: 12px 4px !important;
+    text-align: center !important;
+}
+
+.story-mobile-stats div + div {
+    border-left: 1px solid #30201d !important;
+}
+
+.story-mobile-stats strong,
+.story-mobile-stats span {
+    display: block !important;
+}
+
+.story-mobile-stats strong {
+    color: #f7f1ef !important;
+    font-size: 17px !important;
+}
+
+.story-mobile-stats span {
+    margin-top: 3px !important;
+    color: #9e8d88 !important;
+    font-size: 11px !important;
+}
+
+#viewDetail .detail-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    max-width: none !important;
+    margin: 0 14px !important;
+    border: 0 !important;
+}
+
+#viewDetail .detail-tabs button {
+    min-height: 44px !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    background: transparent !important;
+    color: #91817d !important;
+    font: inherit !important;
+    font-weight: 700 !important;
+}
+
+#viewDetail .detail-tabs button.active {
+    border-bottom-color: #e83a1e !important;
+    color: #fff !important;
+}
+
+#viewDetail .detail-desc {
+    max-width: none !important;
+    margin: 18px 14px 0 !important;
+    padding: 0 0 18px !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+#viewDetail .detail-desc h2 {
+    margin: 0 0 8px !important;
+    color: #fff !important;
+    font-size: 20px !important;
+}
+
+#viewDetail .detail-desc p {
+    margin: 0 !important;
+    color: #d8cfcc !important;
+    line-height: 1.75 !important;
+}
+
+#viewDetail .chapter-list-wrapper {
+    margin: 12px 14px 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+#viewDetail .story-action-bar {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 0 !important;
+    z-index: 80 !important;
+    width: min(520px, 100%) !important;
+    transform: translateX(-50%) !important;
+    display: grid !important;
+    grid-template-columns: 44px 44px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    border: 0 !important;
+    border-top: 1px solid #30201d !important;
+    border-radius: 0 !important;
+    background: rgba(9,6,6,.96) !important;
+    box-shadow: none !important;
+}
+
+#viewDetail .story-action-bar > button {
+    justify-self: center !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+#viewDetail .story-action-secondary {
+    display: grid !important;
+    place-items: center !important;
+    min-width: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    align-self: center !important;
+    padding: 0 !important;
+    border: 1px solid #4a2418 !important;
+    border-radius: 12px !important;
+    background: #21100d !important;
+    color: #e9ded8 !important;
+    font-size: 0 !important;
+}
+
+#viewDetail .story-action-secondary svg {
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 auto !important;
+}
+
+#viewDetail .story-action-bar .read-btn {
+    align-self: center !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: #e83a1e !important;
+    color: #fff !important;
+    font-size: 15px !important;
+}
+
+@media (min-width: 521px) {
+    #viewDetail .container {
+        border-left: 1px solid #241310;
+        border-right: 1px solid #241310;
+    }
+}

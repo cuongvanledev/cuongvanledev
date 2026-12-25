@@ -96,128 +96,71 @@ function applyOwnerImages() {
 function renderOwnerProfile() {
     const el = document.getElementById('ownerProfile');
     if (!el) return;
-    ensureOwnerImages().then(applyOwnerImages);
-    if (el.dataset.rendered) return;
-    const o = OWNER_PROFILE;
-    const level = o.level;
-    const expPercent = o.expPercent;
-    const statRows = o.stats.map(([label, value]) => `
-        <div class="sys-stat">
-            <div class="sys-stat-head"><span>${label}</span><strong class="sys-count" data-count="${value}">0</strong></div>
-            <div class="sys-bar sys-bar-rope" style="--w:${value}%"><span style="--w:${value}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
-        </div>`).join('');
-    const infoRows = o.info.map(([k, v], i) => `
-        <div class="sys-info-row"><span>${k}</span><strong class="sys-tag sys-tag-${i % 6}">${v}</strong></div>`).join('');
-    const skillRows = o.skills.map(([name, rank, desc]) => `
-        <div class="sys-skill">
-            <span class="sys-rank sys-rank-${rank.toLowerCase()}">${rank}</span>
-            <div><strong>${name}</strong><p>${desc}</p></div>
-        </div>`).join('');
-    const equipRows = o.equipment.map(([icon, name, desc]) => `
-        <div class="sys-equip"><span class="sys-equip-icon">${icon}</span>
-            <div><strong>${name}</strong><p>${desc}</p></div>
-        </div>`).join('');
-    const questRows = o.quests.map(([name, value]) => `
-        <div class="sys-quest">
-            <div class="sys-stat-head"><span>${name}</span><strong class="sys-count" data-count="${value}" data-suffix="%">0%</strong></div>
-            <div class="sys-bar sys-bar-quest"><span style="--w:${value}%"></span></div>
-        </div>`).join('');
-    const badges = o.achievements.map(a => `<span class="sys-badge">${a}</span>`).join('');
-
+    if (el.dataset.rendered === 'owner-v2' && el.querySelector('.character-profile')) return;
     el.innerHTML = `
-    <div class="sys-panel">
-        <div class="sys-embers" aria-hidden="true">${Array.from({length: 18}, (_, i) => `<span style="left:${(i * 53) % 100}%;--s:${2 + (i % 3)}px;--d:${7 + (i % 6)}s;--delay:${-(i * 1.37) % 9}s;--sway:${(i % 2 ? 1 : -1) * (14 + (i % 4) * 9)}px"></span>`).join('')}</div>
-        <div class="sys-panel-top">
-            <span class="sys-panel-tag">✦ THIÊN ĐẠO HỆ THỐNG ✦</span>
-            <span class="sys-online"><i></i>${o.status}</span>
+    <main class="character-profile">
+      <header class="character-profile__heading"><span></span><h1>Nhân vật chí</h1><span></span></header>
+      <p class="character-profile__notice"><strong>Đinh!</strong> Ký chủ đã liên kết · thiên cơ bất khả tiết lộ</p>
+      <section class="character-hero">
+        <div class="character-hero__banner"></div>
+        <div class="character-hero__body">
+          <div class="character-identity">
+            <div class="character-avatar" aria-hidden="true">L</div>
+            <div class="character-identity__text"><h2>Lê Văn Cường</h2><p>Bổn danh · Cường</p></div>
+            <div class="character-tags"><span>Lv.31</span><span>Lập trình viên</span><span>Ký chủ</span></div>
+          </div>
         </div>
-        <div class="sys-hero">
-            <div class="sys-dragon-wrap">
-                ${(window.OWNER_IMAGES || {}).dragon ? `<img class="sys-dragon" src="${window.OWNER_IMAGES.dragon}" alt="" aria-hidden="true">` : ''}
-                <div class="sys-avatar">${(window.OWNER_IMAGES || {}).avatar ? `<img src="${window.OWNER_IMAGES.avatar}" alt="Avatar ký chủ">` : `<span>${o.avatarLetter || o.name.charAt(0)}</span>`}</div>
+      </section>
+      <section class="character-strip" aria-label="Chỉ số tổng quan">
+        <div><strong>86<small>/100</small></strong><span>Thần thức</span></div>
+        <div><strong>68<small>/100</small></strong><span>Ngộ tính</span></div>
+        <div><strong>92<small>/100</small></strong><span>Kiên trì</span></div>
+      </section>
+      <div class="character-content-grid">
+        <div class="character-column">
+          <section class="character-card"><h3>Thân thế</h3>
+            <dl class="character-kv">
+              <div><dt>Họ tên</dt><dd>Lê Văn Cường</dd></div>
+              <div><dt>Thân phận</dt><dd>Không thể dò xét</dd></div>
+              <div><dt>Nghề nghiệp</dt><dd>Lập trình viên</dd></div>
+              <div><dt>Chủ tu</dt><dd>Fullstack + AI ứng dụng</dd></div>
+              <div><dt>Phó tu</dt><dd>Phần cứng, motor, BLE</dd></div>
+              <div><dt>Khu vực</dt><dd>Việt Nam</dd></div>
+            </dl>
+          </section>
+          <section class="character-card"><h3>Chỉ số</h3>
+            <div class="character-attrs">
+              ${[['Thần thức',86,'red'],['Ngộ tính',68,'gold'],['Nhục thân',74,'cyan'],['Kiên trì',92,'red'],['Tiếng Anh',42,'cyan']].map(([name,value,color]) => `
+                <div class="character-attr"><div><span>${name}</span><strong>${value}<small>/100</small></strong></div><div class="character-track"><i class="${color}" style="width:${value}%"></i></div></div>`).join('')}
             </div>
-            <div class="sys-hero-info">
-                <div class="sys-name-row">
-                    <h1>${o.name}</h1>
-                    <span class="sys-level">Lv.${level}</span>
-                </div>
-                <p class="sys-title">${o.title}</p>
-                <p class="sys-realm">Cảnh giới: <strong>${o.realm}</strong></p>
-                <div class="sys-exp">
-                    <div class="sys-exp-head">
-                        <span class="sys-exp-label">✦ Kinh nghiệm tu luyện</span>
-                        <strong class="sys-exp-pct sys-count" data-count="${expPercent}" data-suffix="%">0%</strong>
-                    </div>
-                    <div class="sys-exp-track">
-                        <span class="sys-exp-node sys-exp-node-now">Lv.${level}</span>
-                        <div class="sys-bar sys-bar-exp sys-bar-rope" style="--w:${expPercent}%" role="progressbar" aria-valuenow="${expPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Kinh nghiệm tới cấp ${level + 1}"><span style="--w:${expPercent}%"></span><i class="sys-rope-knot" aria-hidden="true"></i></div>
-                        <span class="sys-exp-node sys-exp-node-next">Lv.${level + 1}</span>
-                    </div>
-                    <p class="sys-exp-foot">Còn <strong>${100 - expPercent}%</strong> nữa đột phá cấp ${level + 1} · Thiên Đạo Thù Cần đang cộng dồn</p>
-                </div>
+          </section>
+          <section class="character-card"><h3>Trang bị</h3>
+            <div class="character-chips"><span>Laptop Ubuntu</span><span>iPhone 14 Pro</span><span>Huawei Watch GT6</span><span>Tàng Kinh Các</span></div>
+          </section>
+        </div>
+        <div class="character-column">
+          <section class="character-card"><h3>Công pháp</h3>
+            <div class="character-list">
+              <div><strong>Thiên Đạo Thù Cần</strong><span>SSS · Càng chăm chỉ càng mạnh, không bình cảnh</span></div>
+              <div><strong>Pipeline dịch truyện</strong><span>S · Tải truyện, dịch, xuất bản web và audio</span></div>
+              <div><strong>Chẩn đoán motor</strong><span>A · Đo đạc tách lỗi từng bước</span></div>
+              <div><strong>BLE / Bluetooth LE</strong><span>A · Giải mã giao thức thiết bị</span></div>
             </div>
-        </div>
-        <blockquote class="sys-quote"><span>“${o.quote}”</span></blockquote>
-        <div class="sys-tabs" role="tablist" aria-label="Mục hồ sơ">
-            <button class="sys-tab active" type="button" role="tab" aria-selected="true" data-sys-tab="profile">◈ Hồ sơ</button>
-            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="skills">⚔ Kỹ năng</button>
-            <button class="sys-tab" type="button" role="tab" aria-selected="false" data-sys-tab="quests">🏆 Nhiệm vụ</button>
-        </div>
-        <div class="sys-tab-panel active" data-sys-panel="profile">
-            <div class="sys-grid">
-                <section class="sys-card">
-                    <h2>◈ Thông tin ký chủ</h2>
-                    ${infoRows}
-                </section>
-                <section class="sys-card">
-                    <h2>◈ Thuộc tính</h2>
-                    ${statRows}
-                </section>
+          </section>
+          <section class="character-card"><h3>Thần thông</h3>
+            <div class="character-list">
+              <div><strong>Đa luồng</strong><span>Xử lý pipeline truyện và audio song song</span></div>
+              <div><strong>Tự động hoá</strong><span>Tool Python, script và workflow một chạm</span></div>
+              <div><strong>Vọc phần cứng</strong><span>Hồi sinh motor, quạt, máy bơm và thiết bị đủ loại</span></div>
             </div>
+          </section>
+          <section class="character-card"><h3>Thành tựu · từ khoá</h3>
+            <div class="character-chips"><span>Dựng Tàng Kinh Các</span><span>Giải mã khoá xe</span><span>Audio Studio</span><span>Phục hồi motor</span></div>
+          </section>
         </div>
-        <div class="sys-tab-panel" data-sys-panel="skills" hidden>
-            <div class="sys-grid">
-                <section class="sys-card">
-                    <h2>◈ Kỹ năng</h2>
-                    ${skillRows}
-                </section>
-                <section class="sys-card">
-                    <h2>◈ Trang bị</h2>
-                    ${equipRows}
-                </section>
-            </div>
-        </div>
-        <div class="sys-tab-panel" data-sys-panel="quests" hidden>
-            <div class="sys-grid">
-                <section class="sys-card sys-card-wide">
-                    <h2>◈ Nhiệm vụ đang làm</h2>
-                    ${questRows}
-                </section>
-                <section class="sys-card sys-card-wide">
-                    <h2>◈ Thành tựu</h2>
-                    <div class="sys-badges">${badges}</div>
-                </section>
-            </div>
-        </div>
-        <p class="sys-foot">Tàng Kinh Các · Web đọc truyện cá nhân của ${o.name} · Chỉ số mang tính minh họa phong cách hệ thống</p>
-    </div>`;
-    el.dataset.rendered = '1';
-    el.querySelectorAll('.sys-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-            el.querySelectorAll('.sys-tab').forEach(t => {
-                const active = t === tab;
-                t.classList.toggle('active', active);
-                t.setAttribute('aria-selected', String(active));
-            });
-            el.querySelectorAll('.sys-tab-panel').forEach(panel => {
-                const active = panel.dataset.sysPanel === tab.dataset.sysTab;
-                panel.hidden = !active;
-                panel.classList.toggle('active', active);
-                if (active) animateSysCounts(panel);
-            });
-        });
-    });
-    animateSysCounts(el);
+      </div>
+    </main>`;
+    el.dataset.rendered = 'owner-v2';
 }
 
 function animateSysCounts(root) {
@@ -378,7 +321,7 @@ function handleRouting() {
         setReaderChromeVisible(false);
     }
     viewHome.classList.add('hidden');
-    viewOwner.classList.add('hidden');
+    if (viewOwner) viewOwner.classList.add('hidden');
     viewAudioHome.classList.add('hidden');
     viewDetail.classList.add('hidden');
     viewReader.classList.add('hidden');
@@ -386,19 +329,12 @@ function handleRouting() {
 
     document.getElementById('navHome').classList.remove('active');
     document.getElementById('navAudioHome').classList.remove('active');
-    document.getElementById('navOwner').classList.remove('active');
+    document.getElementById('navOwner')?.classList.remove('active');
 
     if (parts[0] === 'home' || parts[0] === '') {
         viewHome.classList.remove('hidden');
         document.getElementById('navHome').classList.add('active');
         document.title = "Tàng Kinh Các · Thư viện truyện cá nhân";
-        window.scrollTo(0, 0);
-    }
-    else if (parts[0] === 'owner') {
-        renderOwnerProfile();
-        viewOwner.classList.remove('hidden');
-        document.getElementById('navOwner').classList.add('active');
-        document.title = "Hồ sơ ký chủ - Tàng Kinh Các";
         window.scrollTo(0, 0);
     }
     else if (parts[0] === 'audio-home') {
@@ -470,6 +406,7 @@ async function loadStories() {
         if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
         renderStoryGrid(getFilteredStories()); renderContinueStrip();
+        renderMobileFeatured();
         renderAudioGrid(audioStoriesData);
         renderContinueReading();
         renderContinueAudio();
@@ -527,6 +464,21 @@ function renderStoryGrid(stories) {
         `;
         storyGrid.appendChild(card);
     });
+}
+
+function renderMobileFeatured() {
+    const featured = storiesData.find(story => story.id === 'bat-dau-can-cau-ca') || storiesData[0];
+    if (!featured) return;
+    const cover = document.getElementById('mobileFeaturedCover');
+    const title = document.getElementById('mobileFeaturedTitle');
+    const genres = document.getElementById('mobileFeaturedGenres');
+    const desc = document.getElementById('mobileFeaturedDesc');
+    const read = document.getElementById('mobileFeaturedRead');
+    if (cover) cover.src = getCoverUrl(featured);
+    if (title) title.textContent = featured.title || 'Tàng Kinh Các';
+    if (genres) genres.textContent = Array.isArray(featured.genres) ? featured.genres.filter(g => g !== 'Khác').slice(0, 3).join(' · ') : 'Truyện nổi bật';
+    if (desc) desc.textContent = featured.description && featured.description !== 'Mô tả đang được cập nhật...' ? featured.description : 'Một tác phẩm đang được độc giả yêu thích.';
+    if (read) read.href = `#story/${encodeURIComponent(featured.id)}`;
 }
 
 function renderAudioGrid(audioStories) {
@@ -802,6 +754,8 @@ function showStoryDetail(storyId) {
 
     viewDetail.classList.remove('hidden');
     document.title = `${currentStory.title} - Chi tiết`;
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+    setTimeout(() => window.scrollTo(0, 0), 100);
 
     const genresTags = Array.isArray(currentStory.genres) ? currentStory.genres.filter(g => g !== 'Khác').map(g => `<span class="tag">${g}</span>`).join('') : '';
     const firstChapNum = getFirstChapNum(currentStory);
@@ -812,12 +766,60 @@ function showStoryDetail(storyId) {
     currentReaderMode = getStoredReaderMode(currentStory.id);
     const firstChapter = currentStory.chapters[0];
     const startRoute = getReaderRoute(currentStory.id, firstChapter, currentReaderMode);
-
+    const readStoryBtn = document.getElementById('readStoryBtn');
+    if (readStoryBtn) {
+        readStoryBtn.onclick = () => {
+            window.location.hash = startRoute.slice(1);
+        };
+    }
+    const downloadStoryBtn = document.getElementById('downloadStoryBtn');
+    if (downloadStoryBtn) {
+        downloadStoryBtn.onclick = () => alert('Đang chuẩn bị tải truyện');
+    }
     storyDetailContent.innerHTML = `
-        <div class="detail-card"><img class="detail-cover" src="${cover}" alt=""><h2>${currentStory.title}</h2><p>Tác giả: ${currentStory.author||''} · ${currentStory.status||''} · ${totalChapters} chương</p><div class="detail-tags">${genresTags}</div><div class="detail-stats"><div><strong>${totalChapters}</strong><span>Chương</span></div><div><strong>${currentStory.status||'Đang ra'}</strong><span>Trạng thái</span></div><div><strong>${savedIndex>=0?firstChapNum+savedIndex:'—'}</strong><span>Đang đọc</span></div></div></div>
-        <div class="detail-tabs"><span class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Thông tin</span><span onclick="document.querySelector('.chapter-list-wrapper').scrollIntoView({behavior:'smooth'})">Danh sách chương (${totalChapters})</span></div>
-        ${currentStory.description ? `<div class="detail-desc"><h3>Mô tả:</h3><p>${currentStory.description}</p></div>` : ''}
+        <section class="story-mobile-hero">
+            <img class="story-mobile-hero-cover" src="${cover}" alt="Bìa truyện ${currentStory.title}">
+            <div class="story-mobile-hero-shade"></div>
+            <button class="story-mobile-back" type="button" onclick="window.location.hash='home'" aria-label="Quay lại">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="story-mobile-hero-actions">
+                <button type="button" aria-label="Chia sẻ" onclick="document.getElementById('shareStoryBtn')?.click()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 11l8-5M8 13l8 5"/></svg>
+                </button>
+                <button type="button" aria-label="Lưu truyện">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+                </button>
+            </div>
+            <div class="story-mobile-hero-info">
+                <h1>${currentStory.title}</h1>
+                ${currentStory.author ? `<p>Tác giả: ${currentStory.author}</p>` : ''}
+                <div class="detail-tags">${genresTags}</div>
+            </div>
+        </section>
+        <section class="story-mobile-stats" aria-label="Thông tin truyện">
+            <div><strong>${totalChapters}</strong><span>Chương</span></div>
+            <div><strong>${currentStory.status || 'Đang ra'}</strong><span>Trạng thái</span></div>
+            <div><strong>${savedIndex >= 0 ? firstChapNum + savedIndex : '—'}</strong><span>Đang đọc</span></div>
+        </section>
+        <div class="detail-tabs" role="tablist" aria-label="Thông tin truyện">
+            <button class="active" type="button" role="tab" aria-selected="true" data-detail-tab="info">Thông tin</button>
+            <button type="button" role="tab" aria-selected="false" data-detail-tab="chapters">Chương (${totalChapters})</button>
+        </div>
+        ${currentStory.description ? `<section class="detail-desc"><h2>Giới thiệu</h2><p>${currentStory.description}</p></section>` : ''}
     `;
+    storyDetailContent.querySelectorAll('[data-detail-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            storyDetailContent.querySelectorAll('[data-detail-tab]').forEach(item => {
+                const active = item === tab;
+                item.classList.toggle('active', active);
+                item.setAttribute('aria-selected', String(active));
+            });
+            if (tab.dataset.detailTab === 'chapters') {
+                document.querySelector('.chapter-list-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
 
     const shareBtn = document.getElementById('shareStoryBtn');
     if (shareBtn) {
@@ -917,6 +919,10 @@ function renderChapterGroups(totalChapters, activePage = 1) {
         html += `<button class="group-tab-btn ${p === activePage ? 'active' : ''}" type="button" aria-pressed="${p === activePage}" onclick="switchChapterGroup(${p})">${startNum}-${endNum}</button>`;
     }
     groupContainer.innerHTML = html;
+    requestAnimationFrame(() => {
+        const activeButton = groupContainer.querySelector('.active');
+        activeButton?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
 }
 
 window.switchChapterGroup = function(pageNum) {
@@ -927,6 +933,43 @@ window.switchChapterGroup = function(pageNum) {
     });
     renderChapterListForGroup(pageNum);
 };
+
+document.querySelectorAll('.chapter-group-scroll-btn').forEach(button => {
+    button.addEventListener('click', () => {
+        const container = document.getElementById('chapterGroupContainer');
+        if (!container) return;
+        container.scrollBy({
+            left: Number(button.dataset.scrollDirection || 1) * Math.max(180, container.clientWidth * 0.7),
+            behavior: 'smooth'
+        });
+    });
+});
+
+document.addEventListener('pointerdown', event => {
+    const container = event.target.closest('#chapterGroupContainer');
+    if (!container || event.pointerType === 'touch') return;
+    container.dataset.dragging = '1';
+    container.dataset.dragStart = String(event.clientX);
+    container.dataset.scrollStart = String(container.scrollLeft);
+    container.setPointerCapture?.(event.pointerId);
+});
+
+document.addEventListener('pointermove', event => {
+    const container = event.target.closest('#chapterGroupContainer');
+    if (!container || container.dataset.dragging !== '1') return;
+    const distance = event.clientX - Number(container.dataset.dragStart || 0);
+    container.scrollLeft = Number(container.dataset.scrollStart || 0) - distance;
+});
+
+document.addEventListener('pointerup', event => {
+    const container = event.target.closest('#chapterGroupContainer');
+    if (container) delete container.dataset.dragging;
+});
+
+document.addEventListener('pointercancel', event => {
+    const container = event.target.closest('#chapterGroupContainer');
+    if (container) delete container.dataset.dragging;
+});
 
 function renderChapterListForGroup(pageNum) {
     const totalChapters = currentStory.chapters ? currentStory.chapters.length : 0;
@@ -947,11 +990,17 @@ function renderChapterListForGroup(pageNum) {
         const route = getReaderRoute(currentStory.id, chapFile, currentReaderMode);
         const rawTitle = Array.isArray(currentStory.chapterTitles) ? currentStory.chapterTitles[startIndex + idx] : '';
         const label = rawTitle ? cleanChapterTitle(rawTitle, `Chương ${globalNum}`) : `Chương ${globalNum}`;
+        const displayTitle = label
+            .replace(/^Chương\s+\d+\s*[:.\-]?\s*/i, '')
+            .trim();
         listHTML += `
             <li class="chapter-item">
                 <a class="chapter-link" href="${route}">
-                    <span>📖 ${label}</span>
-                    <span class="chapter-link-action">Đọc ngay →</span>
+                    <span class="chapter-link-main">
+                        <small>Chương ${globalNum}</small>
+                        <strong>${displayTitle || 'Tiếp tục đọc'}</strong>
+                    </span>
+                    <span class="chapter-link-action" aria-hidden="true">›</span>
                 </a>
             </li>
         `;
@@ -1795,6 +1844,14 @@ function setupEventListeners() {
         renderStoryGrid(getFilteredStories());
     });
 
+    const mobileSearchInput = document.getElementById('mobileSearchInput');
+    if (mobileSearchInput) {
+        mobileSearchInput.addEventListener('input', event => {
+            searchInput.value = event.target.value;
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
+
     searchAudioInput.addEventListener('input', (e) => {
         const term = e.target.value.toLocaleLowerCase().trim();
         const filtered = audioStoriesData.filter(s => (s.title || '').toLocaleLowerCase().includes(term));
@@ -1852,73 +1909,6 @@ function setupEventListeners() {
         btn.onclick = (e) => applyReaderTheme(e.currentTarget.dataset.rtheme);
     });
 }
-// ===== Thời tiết theo định vị: giao diện đổi theo trời thật nơi bạn ở =====
-function weatherModeFromCode(code) {
-    if ([200, 386, 389, 392, 395].includes(code)) return 'storm';
-    if ([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 320, 353, 356, 359, 362, 365, 374, 377].includes(code)) return 'rain';
-    if ([143, 248, 260].includes(code)) return 'fog';
-    if ([119, 122].includes(code)) return 'cloud';
-    if (code === 116) return 'partly';
-    return 'clear';
-}
-const WEATHER_LABELS = { clear: 'Trời quang', partly: 'Ít mây', cloud: 'Nhiều mây', fog: 'Sương mù', rain: 'Đang mưa', storm: 'Mưa giông' };
-const WEATHER_ICONS = { clear: '☀️', partly: '🌤️', cloud: '☁️', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
-function applyWeather(mode, temp, place) {
-    const hour = new Date().getHours();
-    const isDay = hour >= 6 && hour < 18;
-    document.body.classList.remove('wx-clear', 'wx-partly', 'wx-cloud', 'wx-fog', 'wx-rain', 'wx-storm', 'wx-day', 'wx-night');
-    document.body.classList.add(`wx-${mode}`, isDay ? 'wx-day' : 'wx-night');
-    const chip = document.getElementById('weatherChip');
-    if (chip && temp !== null && temp !== undefined) {
-        const icon = mode === 'clear' && !isDay ? '🌙' : WEATHER_ICONS[mode];
-        chip.textContent = `${icon} ${place || 'TP.HCM'} ${temp}°C · ${WEATHER_LABELS[mode]}`;
-        chip.classList.remove('hidden');
-    }
-}
-async function fetchWeatherAt(lat, lon, fallbackPlace) {
-    const [wxRes, geoRes] = await Promise.allSettled([
-        fetch(`https://wttr.in/${lat},${lon}?format=j1`),
-        fallbackPlace ? Promise.reject(new Error('skip')) :
-            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=vi`)
-    ]);
-    if (wxRes.status !== 'fulfilled' || !wxRes.value.ok) return;
-    const data = await wxRes.value.json();
-    const cur = data.current_condition[0];
-    const mode = weatherModeFromCode(Number(cur.weatherCode));
-    const temp = Number(cur.temp_C);
-    let place = fallbackPlace || '';
-    if (!place && geoRes.status === 'fulfilled' && geoRes.value.ok) {
-        try {
-            const geo = await geoRes.value.json();
-            const a = geo.address || {};
-            place = a.city || a.town || a.state || a.county || '';
-        } catch (e) { /* giữ trống */ }
-    }
-    if (!place) place = 'Vị trí của bạn';
-    applyWeather(mode, temp, place);
-    try { localStorage.setItem('wx_loc', JSON.stringify({ mode, temp, place, lat, lon, at: Date.now() })); } catch (e) {}
-}
-function loadWeather() {
-    const forced = new URLSearchParams(location.search).get('wx');
-    if (forced && WEATHER_LABELS[forced]) { applyWeather(forced, 28, 'TP.HCM'); return; }
-    const fallback = () => fetchWeatherAt(10.7769, 106.7009, 'TP.HCM').catch(() => {});
-    if (!navigator.geolocation) { fallback(); return; }
-    navigator.geolocation.getCurrentPosition(pos => {
-        const lat = Math.round(pos.coords.latitude * 100) / 100;
-        const lon = Math.round(pos.coords.longitude * 100) / 100;
-        try {
-            const cached = JSON.parse(localStorage.getItem('wx_loc') || 'null');
-            if (cached && Date.now() - cached.at < 30 * 60 * 1000 &&
-                Math.abs(cached.lat - lat) < 0.2 && Math.abs(cached.lon - lon) < 0.2) {
-                applyWeather(cached.mode, cached.temp, cached.place);
-                return;
-            }
-        } catch (e) { /* bỏ qua cache hỏng */ }
-        fetchWeatherAt(lat, lon, '').catch(() => {});
-    }, fallback, { timeout: 8000, maximumAge: 10 * 60 * 1000 });
-}
-loadWeather();
-
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 
 function renderContinueStrip(){
@@ -1929,4 +1919,15 @@ function renderContinueStrip(){
     const idx=st.chapters.indexOf(prog.chapterFile); const chap=getFirstChapNum(st)+idx; const total=st.chapters.length; const pct=total?Math.round((idx+1)/total*100):0;
     return `<a class="continue-card" href="#read/${encodeURIComponent(st.id)}/resume/${chap}"><img class="continue-cover" src="${getCoverUrl(st)}" alt=""><strong>${st.title}</strong><span>Chương ${chap} · Đọc gần nhất</span><div class="continue-bar"><i style="width:${pct}%"></i></div><small>${pct}% · Còn ${Math.max(total-idx-1,0)} chương</small><b class="continue-go">›</b></a>`;
   }).join('');
+}
+
+const ownerProfileObserver = new MutationObserver(() => {
+  const el = document.getElementById('ownerProfile');
+  if (el && el.dataset.rendered === 'owner-v2' && !el.querySelector('.character-profile')) {
+    renderOwnerProfile();
+  }
+});
+const ownerProfileRoot = document.getElementById('ownerProfile');
+if (ownerProfileRoot) {
+  ownerProfileObserver.observe(ownerProfileRoot, { childList: true, subtree: true });
 }
