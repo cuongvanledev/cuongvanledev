@@ -2724,3 +2724,9 @@ body .bottom-tabbar a.active svg{stroke:#ff4a2d !important;}
 .continue-bar,.continue-card small,.continue-go{display:none !important;}
 
 html.booting #viewHome,html.booting .bottom-tabbar{display:none !important;}
+
+/* Dọn khoảng trống cuối chương */
+body.reading-mode{padding-bottom:env(safe-area-inset-bottom) !important;}
+body.reading-mode main,body.reading-mode .container{padding-bottom:0 !important;margin-bottom:0 !important;}
+#viewReader{padding-bottom:16px !important;}
+.chapter-body p:last-child{margin-bottom:0 !important;}
