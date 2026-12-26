@@ -1060,6 +1060,13 @@ function setupReaderToolbar() {
     document.getElementById('readerCommentClose').addEventListener('click', () => closeReaderSheets());
     document.getElementById('readerSheetBackdrop').addEventListener('click', () => closeReaderSheets());
     document.getElementById('btnReaderDayNight').addEventListener('click', toggleReaderDayNight);
+    document.getElementById('btnReaderClearCache')?.addEventListener('click', async () => {
+        try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (e) {}
+        try { const regs = await navigator.serviceWorker?.getRegistrations() || []; await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+        const url = new URL(location.href); url.searchParams.set('v', Date.now());
+        location.replace(url.toString());
+    });
+
     document.getElementById('btnBookmarkChapter').addEventListener('click', toggleChapterBookmark);
     document.getElementById('btnDownloadChapter').addEventListener('click', downloadCurrentChapters);
     document.getElementById('btnReaderMenu').addEventListener('click', event => {
