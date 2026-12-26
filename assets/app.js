@@ -1638,7 +1638,13 @@ async function fetchPageContent(storyId, pageNum, targetChapFile = null, append 
 
 function setupAutoNextChapter() {
     let previousScrollY = window.scrollY;
+    let scrollTicking = false;
     window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => { scrollTicking = false; handleReaderScroll(); });
+    }, { passive: true });
+    function handleReaderScroll() {
         const currentScrollY = window.scrollY;
         const scrollDelta = currentScrollY - previousScrollY;
         previousScrollY = currentScrollY;
@@ -1681,7 +1687,7 @@ function setupAutoNextChapter() {
                     });
             }
         }
-    });
+    }
     window.addEventListener('pagehide', saveReadingProgress);
 }
 

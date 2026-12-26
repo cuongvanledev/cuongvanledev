@@ -468,7 +468,7 @@ body.reading-mode > .site-footer { display: none; }
    READER UI v3 — giống app đọc truyện: chạm trang hiện điều khiển
    ============================================================ */
 body.reader-theme-dark {
-    --reader-bg: #2e2e2e;
+    --reader-bg: #000000;
     --reader-text: #e3e3e3;
     --reader-title: #ffffff;
     --reader-surface: #262626;
@@ -2703,7 +2703,7 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 /* Popup mũi tên cuộn nhanh đầu/cuối trang */
 .scroll-jump{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:998;display:flex;flex-direction:column;gap:8px;}
 body.reading-mode .scroll-jump{bottom:calc(116px + env(safe-area-inset-bottom));}
-.scroll-jump button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,122,85,.45);background:rgba(20,10,8,.12);color:rgba(255,150,110,.85);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;backdrop-filter:blur(3px);}
+.scroll-jump button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,122,85,.45);background:rgba(20,10,8,.12);color:rgba(255,150,110,.85);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;}
 .scroll-jump button:active{background:#ff4a2d;color:#fff;}
 .scroll-jump svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 
