@@ -1499,6 +1499,7 @@ function updateReaderChapterTitle() {
     const kicker = block.querySelector('.chapter-kicker-top');
     if (kicker) {
         currentChapterTitle = kicker.textContent.trim();
+        document.getElementById('readerChapterBar').textContent = currentChapterTitle;
         document.getElementById('readerChapterLabel').textContent =
             currentChapterTitle.replace(/^Chương\s+(\d+)\s*[:.\-]?\s*/i, 'Chương $1 · ');
     }
