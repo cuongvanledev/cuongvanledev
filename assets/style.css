@@ -623,8 +623,8 @@ body.reader-theme-light .reader-dim, body.reader-theme-sepia .reader-dim { backg
 .reader-chapter-bar {
     position: fixed; z-index: 1001; top: 0; left: 0; right: 0;
     padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
-    background: #000; color: #e8e8e8; font-size: 0.88rem; font-weight: 600;
-    border-bottom: 1px solid #262626; pointer-events: none;
+    background: var(--reader-bg); color: var(--reader-title); font-size: 0.88rem; font-weight: 600;
+    border-bottom: 1px solid var(--reader-border); pointer-events: none;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #viewReader.chrome-visible .reader-chapter-bar { opacity: 0; }
