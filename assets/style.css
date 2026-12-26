@@ -480,7 +480,7 @@ body.reader-theme-dark {
 #viewReader { position: relative; }
 .reader-container {
     max-width: 760px;
-    padding: calc(28px + env(safe-area-inset-top)) 22px calc(90px + env(safe-area-inset-bottom));
+    padding: calc(28px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));
     -webkit-tap-highlight-color: transparent;
 }
 .chapter-content-box { line-height: var(--reader-line-height); }
@@ -499,7 +499,7 @@ body.reader-theme-dark {
     font-size: clamp(1.7rem, 7.2vw, 2.35rem); line-height: 1.28; color: var(--reader-title);
 }
 .chapter-rule { width: 42px; height: 3px; border-radius: 2px; background: var(--reader-accent); margin-top: 18px; }
-.single-chapter-block { scroll-margin-top: 20px; margin-bottom: 56px; }
+.single-chapter-block { scroll-margin-top: 20px; margin-bottom: 28px; }
 
 /* Lớp làm mờ chữ khi điều khiển đang hiện */
 .reader-dim {
@@ -1713,7 +1713,7 @@ body.reading-mode::before, body.reading-mode::after { display: none !important; 
 #viewReader .reader-header-info { display: none !important; }
 #viewReader .bottom-pagination {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    max-width: 640px; margin: 40px auto 64px; padding: 0 2px;
+    max-width: 640px; margin: 24px auto 0; padding: 0 2px;
 }
 #viewReader .bottom-pagination .page-info-text {
     grid-column: 1 / -1; text-align: center; font-size: 13px;
@@ -2702,7 +2702,7 @@ main,.container{margin-bottom:0 !important;padding-bottom:24px !important;}
 
 /* Tab bar đính sát đáy full-width */
 .bottom-tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;transform:none;border-radius:0;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+body:not(.reading-mode){padding-bottom:calc(64px + env(safe-area-inset-bottom));}
 
 /* Tab đang đứng sáng đỏ cam */
 .bottom-tabbar a{color:#8a8a8a !important;}
@@ -2724,9 +2724,3 @@ body .bottom-tabbar a.active svg{stroke:#ff4a2d !important;}
 .continue-bar,.continue-card small,.continue-go{display:none !important;}
 
 html.booting #viewHome,html.booting .bottom-tabbar{display:none !important;}
-
-/* Dọn khoảng trống cuối chương */
-body.reading-mode{padding-bottom:env(safe-area-inset-bottom) !important;}
-body.reading-mode main,body.reading-mode .container{padding-bottom:0 !important;margin-bottom:0 !important;}
-#viewReader{padding-bottom:16px !important;}
-.chapter-body p:last-child{margin-bottom:0 !important;}
