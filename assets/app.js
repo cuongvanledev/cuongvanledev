@@ -1099,6 +1099,9 @@ function setupReaderToolbar() {
         saveReaderComment();
     });
 
+    document.getElementById('scrollTopBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    document.getElementById('scrollBottomBtn').addEventListener('click', () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }));
+
     const progress = document.getElementById('readerProgress');
     progress.addEventListener('pointerdown', () => { readerProgressDragging = true; });
     progress.addEventListener('input', () => {
