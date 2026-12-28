@@ -276,21 +276,20 @@
         <!-- Bảng cài đặt đọc -->
         <section id="readerControlsPanel" class="reader-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt đọc" hidden>
             <div class="reader-sheet-grab" aria-hidden="true"></div>
-            <div class="reader-controls-header">
-                <div>
-                    <h2>Cài đặt đọc</h2>
-                    <p>Tùy chỉnh cách hiển thị chương truyện</p>
-                </div>
-                <button id="readerControlsClose" class="reader-controls-close" type="button" aria-label="Đóng cài đặt">×</button>
-            </div>
             <div class="reader-control-section">
-                <h3>Cỡ chữ</h3>
-                <div class="reader-font-size-controls">
-                    <button id="btnFontDec" class="reader-option-button font-size-button" type="button" aria-label="Giảm cỡ chữ">A− <span>Nhỏ hơn</span></button>
-                    <output id="fontSizeDisplay" class="font-size-val" aria-live="polite">20px</output>
-                    <button id="btnFontInc" class="reader-option-button font-size-button" type="button" aria-label="Tăng cỡ chữ">A+ <span>Lớn hơn</span></button>
+                <div class="reader-size-line-row">
+                    <div class="reader-size-pill" role="group" aria-label="Cỡ chữ">
+                        <button id="btnFontDec" type="button" aria-label="Giảm cỡ chữ">A−</button>
+                        <output id="fontSizeDisplay" aria-live="polite">20</output>
+                        <button id="btnFontInc" type="button" aria-label="Tăng cỡ chữ">A+</button>
+                    </div>
+                    <div class="reader-line-pill" role="group" aria-label="Khoảng cách dòng">
+                        <button class="reader-line-option" type="button" data-line-height="1.6" aria-pressed="false" aria-label="Giãn dòng gọn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                        <button class="reader-line-option" type="button" data-line-height="1.8" aria-pressed="false" aria-label="Giãn dòng vừa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                        <button class="reader-line-option" type="button" data-line-height="2" aria-pressed="false" aria-label="Giãn dòng thoáng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M4 12h16M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+                    </div>
                 </div>
-                <input id="fontSizeRange" class="reader-progress reader-font-range" type="range" min="14" max="28" step="1" value="20" aria-label="Kéo để chỉnh cỡ chữ">
+                <input id="fontSizeRange" class="reader-progress reader-font-range" type="range" min="14" max="28" step="1" value="20" aria-label="Kéo để chỉnh cỡ chữ" hidden>
             </div>
             <div class="reader-control-section">
                 <h3>Phông chữ</h3>
@@ -310,20 +309,13 @@
                 </div>
             </div>
             <div class="reader-control-section">
-                <h3>Khoảng cách dòng</h3>
-                <div class="reader-line-options" role="group" aria-label="Chọn khoảng cách dòng">
-                    <button class="reader-line-option" type="button" data-line-height="1.6" aria-pressed="false">Gọn</button>
-                    <button class="reader-line-option" type="button" data-line-height="1.8" aria-pressed="false">Vừa</button>
-                    <button class="reader-line-option" type="button" data-line-height="2" aria-pressed="false">Thoáng</button>
-                </div>
-            </div>
-            <div class="reader-control-section">
                 <h3>Màu nền</h3>
                 <div class="reader-theme-options" role="group" aria-label="Chọn màu nền đọc">
-                    <button class="r-theme-btn" type="button" data-rtheme="dark" aria-pressed="false"><span class="theme-swatch theme-swatch-dark"></span><span>Xám đen</span></button>
-                    <button class="r-theme-btn" type="button" data-rtheme="gray" aria-pressed="false"><span class="theme-swatch theme-swatch-gray"></span><span>Xám vàng</span></button>
-                    <button class="r-theme-btn" type="button" data-rtheme="sepia" aria-pressed="false"><span class="theme-swatch theme-swatch-sepia"></span><span>Sepia</span></button>
-                    <button class="r-theme-btn" type="button" data-rtheme="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><span>Sáng</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="dark" aria-pressed="false"><span class="theme-swatch theme-swatch-dark"></span><span>Mặc định</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="gray" aria-pressed="false"><span class="theme-swatch theme-swatch-gray"></span><span>Êm dịu</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="sepia" aria-pressed="false"><span class="theme-swatch theme-swatch-sepia"></span><span>Giấy</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light"></span><span>Tập trung</span></button>
+                    <button class="r-theme-btn" type="button" data-rtheme="green" aria-pressed="false"><span class="theme-swatch theme-swatch-green"></span><span>Xanh dịu mắt</span></button>
                 </div>
             </div>
             <div class="reader-control-section">

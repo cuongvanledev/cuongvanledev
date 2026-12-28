@@ -711,17 +711,17 @@ function restorePreferences() {
     currentReaderFontSize = savedSettings.fontSize;
     currentFontFamilyMode = savedSettings.fontFamilyMode;
     currentReaderLineHeight = savedSettings.lineHeight;
-    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
+    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light', 'reader-theme-green');
     document.body.classList.add(`reader-theme-${savedSettings.readerTheme}`);
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
         const active = btn.dataset.rtheme === savedSettings.readerTheme;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', String(active));
     });
-    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
+    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}`);
     document.documentElement.style.setProperty('--font-family-reader', fontFamilies[currentFontFamilyMode]);
     document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
-    document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}`;
     document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
     document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;
@@ -1053,7 +1053,6 @@ function setupReaderToolbar() {
     document.getElementById('miniPrevChapter').addEventListener('click', () => navigateReader(-1));
     document.getElementById('miniNextChapter').addEventListener('click', () => navigateReader(1));
     document.getElementById('btnReaderSettings').addEventListener('click', () => setReaderControlsOpen(true));
-    document.getElementById('readerControlsClose').addEventListener('click', () => setReaderControlsOpen(false));
     document.getElementById('btnReaderToc').addEventListener('click', openReaderToc);
     document.getElementById('readerTocClose').addEventListener('click', () => closeReaderSheets());
     document.getElementById('btnReaderComments').addEventListener('click', openReaderComments);
@@ -1328,12 +1327,12 @@ function updateReaderModeOptions() {
 }
 
 function updateDayNightButton() {
-    const isLight = document.body.classList.contains('reader-theme-light');
+    const isLight = document.body.classList.contains('reader-theme-light', 'reader-theme-green');
     document.getElementById('dayNightLabel').textContent = isLight ? 'Ban đêm' : 'Ban ngày';
 }
 
 function applyReaderTheme(theme) {
-    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light');
+    document.body.classList.remove('reader-theme-dark', 'reader-theme-gray', 'reader-theme-sepia', 'reader-theme-light', 'reader-theme-green');
     document.body.classList.add(`reader-theme-${theme}`);
     document.querySelectorAll('.r-theme-btn').forEach(btn => {
         const active = btn.dataset.rtheme === theme;
@@ -1345,7 +1344,7 @@ function applyReaderTheme(theme) {
 }
 
 function toggleReaderDayNight() {
-    const isLight = document.body.classList.contains('reader-theme-light');
+    const isLight = document.body.classList.contains('reader-theme-light', 'reader-theme-green');
     applyReaderTheme(isLight ? 'dark' : 'light');
     showReaderToast(isLight ? 'Đã chuyển nền ban đêm' : 'Đã chuyển nền ban ngày');
 }
@@ -1485,8 +1484,8 @@ function updateReaderLineChoice() {
 
 function setReaderFontSize(size) {
     currentReaderFontSize = Math.max(14, Math.min(28, size));
-    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
-    document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}px`;
+    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}`);
+    document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}`;
     document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
     document.getElementById('btnFontInc').disabled = currentReaderFontSize >= 28;

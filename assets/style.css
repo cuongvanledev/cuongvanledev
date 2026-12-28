@@ -53,6 +53,14 @@ body.reader-theme-sepia {
     --reader-border: #d4c7ad;
     --reader-muted: #806b56;
 }
+body.reader-theme-green {
+    --reader-bg: #dce8dc;
+    --reader-text: #2f4034;
+    --reader-title: #1e2d24;
+    --reader-surface: #e8f0e8;
+    --reader-border: #b9cbb9;
+    --reader-muted: #5f7263;
+}
 body.reader-theme-light {
     --reader-bg: #ffffff;
     --reader-text: #222222;
@@ -329,6 +337,7 @@ body.reading-mode > .site-footer { display: none; }
     font-size: 1.3rem; line-height: 1; cursor: pointer;
 }
 .reader-control-section { margin-top: 18px; }
+#readerControlsPanel .reader-control-section:first-of-type { margin-top: 4px; }
 .reader-control-section h3 { margin-bottom: 9px; color: var(--reader-muted); font-size: 0.78rem; font-weight: 700; }
 .reader-font-size-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .reader-option-button {
@@ -358,6 +367,7 @@ body.reading-mode > .site-footer { display: none; }
 .theme-swatch-gray { background: linear-gradient(135deg, #8a7f6a 0%, #4a4438 100%); }
 .theme-swatch-sepia { background: #f4ecd8; }
 .theme-swatch-light { background: #fff; }
+.theme-swatch-green { background: #cfe3d2; }
 #viewReader .pagination-bar { display: none; }
 
 .reader-header-info { display: none; }
@@ -647,10 +657,17 @@ body.reader-theme-light .reader-dim, body.reader-theme-sepia .reader-dim { backg
 .reader-sheet[hidden] { display: none; }
 @keyframes reader-sheet-up { from { transform: translateY(36px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 .reader-sheet-grab {
-    width: 44px; height: 5px; border-radius: 3px; margin: 2px auto 14px;
+    width: 44px; height: 5px; border-radius: 3px; margin: 0 auto 6px;
     background: rgba(150,150,150,0.55);
 }
 .reader-font-range { width: 100%; margin-top: 16px; }
+.reader-size-line-row { display: flex; gap: 10px; }
+.reader-size-pill, .reader-line-pill { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 4px 8px; border-radius: 999px; background: var(--reader-bg); border: 1px solid var(--reader-border); }
+.reader-size-pill button { min-width: 52px; min-height: 44px; border: 0; background: transparent; color: var(--reader-title); font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.reader-size-pill output { color: var(--reader-title); font-size: 1.05rem; font-weight: 700; }
+.reader-line-pill .reader-line-option { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--reader-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.reader-line-pill .reader-line-option svg { width: 24px; height: 24px; }
+.reader-line-pill .reader-line-option.active { background: var(--reader-surface); color: var(--reader-accent); box-shadow: none; }
 .reader-line-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .reader-line-option, .reader-mode-option {
     min-height: 44px; padding: 8px 6px; border: 1px solid var(--reader-border);
@@ -660,7 +677,7 @@ body.reader-theme-light .reader-dim, body.reader-theme-sepia .reader-dim { backg
 .reader-line-option.active, .reader-mode-option.active {
     border-color: var(--reader-accent); box-shadow: 0 0 0 1px var(--reader-accent); color: var(--reader-title);
 }
-.reader-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.reader-theme-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 /* Mục lục */
 .reader-toc-sheet { height: 82vh; display: flex; flex-direction: column; }
@@ -726,7 +743,7 @@ body.reader-theme-light .reader-dim, body.reader-theme-sepia .reader-dim { backg
     .reader-nav-circle { width: 50px; height: 50px; }
     .reader-pill-btn { width: 40px; }
     .reader-action { font-size: 0.8rem; }
-    .reader-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .reader-theme-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .reader-mode-options { grid-template-columns: 1fr 1fr; }
 .reader-font-option.active, .r-theme-btn.active {
