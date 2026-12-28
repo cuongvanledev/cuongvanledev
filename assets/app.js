@@ -718,7 +718,7 @@ function restorePreferences() {
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', String(active));
     });
-    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}`);
+    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.documentElement.style.setProperty('--font-family-reader', fontFamilies[currentFontFamilyMode]);
     document.documentElement.style.setProperty('--reader-line-height', String(currentReaderLineHeight));
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}`;
@@ -1484,7 +1484,7 @@ function updateReaderLineChoice() {
 
 function setReaderFontSize(size) {
     currentReaderFontSize = Math.max(14, Math.min(28, size));
-    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}`);
+    document.documentElement.style.setProperty('--font-size-reader', `${currentReaderFontSize}px`);
     document.getElementById('fontSizeDisplay').textContent = `${currentReaderFontSize}`;
     document.getElementById('fontSizeRange').value = currentReaderFontSize;
     document.getElementById('btnFontDec').disabled = currentReaderFontSize <= 14;
