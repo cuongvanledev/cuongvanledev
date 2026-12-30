@@ -2,8 +2,8 @@ import os
 import json
 import re
 
-DATA_DIR = './data'
-AUDIO_DIR = './audio'
+DATA_DIR = '../data'
+AUDIO_DIR = '../audio'
 STORIES_FILE = os.path.join(DATA_DIR, 'stories.json')
 
 def natural_key(string):
