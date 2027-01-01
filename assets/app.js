@@ -413,7 +413,7 @@ async function loadStories() {
         if (statStories) statStories.textContent = storiesData.length;
         if (statChapters) statChapters.textContent = storiesData.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0).toLocaleString('vi-VN');
         renderGenres();
-        renderStoryGrid(getFilteredStories()); renderContinueStrip();
+        renderStoryGrid(getFilteredStories()); renderContinueStrip(); renderLatestStrip();
         renderMobileFeatured();
         renderAudioGrid(audioStoriesData);
         renderContinueReading();
@@ -614,7 +614,7 @@ function setStoredJson(key, value) {
 function renderContinueReading() {
     const items = storiesData
         .map(story => ({ story, progress: getReadingProgress(story.id) }))
-        .filter(item => item.progress && item.story.chapters.includes(item.progress.chapterFile))
+        .filter(item => item.progress && !item.progress.finished && item.story.chapters.includes(item.progress.chapterFile))
         .sort((a, b) => (b.progress.updatedAt || 0) - (a.progress.updatedAt || 0))
         .slice(0, 5);
 
@@ -683,6 +683,7 @@ function saveReadingProgress() {
         chapterFile: currentBlock.dataset.chapterFile,
         readerMode: currentReaderMode,
         offset: Math.max(0, window.scrollY - (currentBlock.getBoundingClientRect().top + window.scrollY)),
+        finished: currentBlock.dataset.chapterFile === currentStory.chapters[currentStory.chapters.length - 1] && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80,
         updatedAt: Date.now()
     };
     setStoredJson(`reading_progress_${currentStory.id}`, progress);
@@ -737,7 +738,7 @@ function getReadingSettings() {
         return {
             fontSize: Number.isInteger(value.fontSize) && value.fontSize >= 14 && value.fontSize <= 28 ? value.fontSize : defaults.fontSize,
             fontFamilyMode: Number.isInteger(value.fontFamilyMode) && value.fontFamilyMode >= 0 && value.fontFamilyMode < fontFamilies.length ? value.fontFamilyMode : defaults.fontFamilyMode,
-            readerTheme: ['dark', 'gray', 'sepia', 'light'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme,
+            readerTheme: ['dark', 'gray', 'sepia', 'light', 'green'].includes(value.readerTheme) ? value.readerTheme : defaults.readerTheme,
             lineHeight: [1.6, 1.8, 2].includes(value.lineHeight) ? value.lineHeight : defaults.lineHeight
         };
     } catch (error) {
@@ -1327,7 +1328,7 @@ function updateReaderModeOptions() {
 }
 
 function updateDayNightButton() {
-    const isLight = document.body.classList.contains('reader-theme-light', 'reader-theme-green');
+    const isLight = (document.body.classList.contains('reader-theme-light') || document.body.classList.contains('reader-theme-green'));
     document.getElementById('dayNightLabel').textContent = isLight ? 'Ban đêm' : 'Ban ngày';
 }
 
@@ -1344,7 +1345,7 @@ function applyReaderTheme(theme) {
 }
 
 function toggleReaderDayNight() {
-    const isLight = document.body.classList.contains('reader-theme-light', 'reader-theme-green');
+    const isLight = (document.body.classList.contains('reader-theme-light') || document.body.classList.contains('reader-theme-green'));
     applyReaderTheme(isLight ? 'dark' : 'light');
     showReaderToast(isLight ? 'Đã chuyển nền ban đêm' : 'Đã chuyển nền ban ngày');
 }
@@ -1943,7 +1944,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 
 function renderContinueStrip(){
   const box=document.getElementById('continueCards'); if(!box) return;
-  const items=(storiesData||[]).map(st=>({st,prog:getReadingProgress(st.id)})).filter(x=>x.prog&&x.st.chapters.includes(x.prog.chapterFile)).sort((a,b)=>(b.prog.updatedAt||0)-(a.prog.updatedAt||0)).slice(0,5);
+  const items=(storiesData||[]).map(st=>({st,prog:getReadingProgress(st.id)})).filter(x=>x.prog&&!x.prog.finished&&x.st.chapters.includes(x.prog.chapterFile)).sort((a,b)=>(b.prog.updatedAt||0)-(a.prog.updatedAt||0)).slice(0,5);
   const strip=box.closest('.continue-strip'); if(strip) strip.style.display=items.length?'block':'none';
   box.innerHTML=items.map(({st,prog})=>{
     const idx=st.chapters.indexOf(prog.chapterFile); const chap=getFirstChapNum(st)+idx; const total=st.chapters.length; const pct=total?Math.round((idx+1)/total*100):0;
@@ -1960,4 +1961,13 @@ const ownerProfileObserver = new MutationObserver(() => {
 const ownerProfileRoot = document.getElementById('ownerProfile');
 if (ownerProfileRoot) {
   ownerProfileObserver.observe(ownerProfileRoot, { childList: true, subtree: true });
+}
+
+function renderLatestStrip(){
+    const wrap=document.getElementById('latestCards'); if(!wrap) return;
+    const sorted=[...storiesData].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    wrap.innerHTML=sorted.map(story=>{
+        const date=story.updatedAt?new Date(story.updatedAt+'T00:00:00').toLocaleDateString('vi-VN'):'';
+        return `<a class="latest-card" href="#story/${encodeURIComponent(story.id)}"><img src="${getCoverUrl(story)}" alt="Bìa truyện ${story.title}" loading="lazy" onerror="this.onerror=null;this.src='./assets/cover-placeholder.svg'"><div class="latest-card-title">${story.title}</div><div class="latest-card-meta">${story.chapters.length.toLocaleString('vi-VN')} chương${date?' · '+date:''}</div></a>`;
+    }).join('');
 }

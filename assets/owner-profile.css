@@ -308,7 +308,6 @@
   font-size: 11px;
 }
 
-@media (max-width: 640px) {
   .character-profile { padding: 0 4px 20px; }
   .character-content-grid { grid-template-columns: 1fr; }
   .character-profile__heading h1 { font-size: 20px; }
@@ -316,15 +315,15 @@
   .character-hero__banner { height: 120px; }
   .character-hero__body { padding: 0 16px 18px; }
   .character-identity {
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: 12px;
-    margin-top: -42px;
+grid-template-columns: 84px minmax(0, 1fr);
+gap: 12px;
+margin-top: -42px;
   }
   .character-avatar { width: 84px; height: 84px; font-size: 36px; }
   .character-identity h2 { font-size: 24px; }
   .character-badge { grid-column: 2; justify-self: start; margin-top: 4px; }
   .character-kv div { grid-template-columns: 1fr; gap: 2px; }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .character-profile * { transition: none !important; animation: none !important; }

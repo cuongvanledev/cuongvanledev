@@ -305,9 +305,3 @@ body:has(#viewDetail:not(.hidden)) > .bottom-tabbar {
     font-size: 15px !important;
 }
 
-@media (min-width: 521px) {
-    #viewDetail .container {
-        border-left: 1px solid #241310;
-        border-right: 1px solid #241310;
-    }
-}
