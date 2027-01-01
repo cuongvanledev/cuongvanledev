@@ -381,7 +381,7 @@ body.reading-mode > .site-footer { display: none; }
 .chapter-divider { text-align: center; margin: 0 0 18px; padding: 8px 0 12px; background: transparent; border: 0; border-radius: 0; }
 .chapter-story-name { display: block; color: var(--accent); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
 .chapter-divider h3 { color: var(--reader-title); font-size: 1.25rem; font-weight: 700; line-height: 1.45; }
-.chapter-body p { margin: 0 0 0.85em; text-align: justify; text-indent: 0; line-height: 1.8; }
+.chapter-body p { color: var(--reader-text); margin: 0 0 0.85em; text-align: justify; text-indent: 0; line-height: 1.8; }
 .chapter-body p:last-child { margin-bottom: 0; }
 
 .pagination-bar { display: flex; justify-content: space-between; align-items: center; margin: 25px 0; gap: 10px; }
